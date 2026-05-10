@@ -1,0 +1,1416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Dashboard — DocXMate</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%234a3fa8'/><text x='5' y='23' font-family='sans-serif' font-weight='700' font-size='14' fill='white'>DX</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<style>
+/* ── DESIGN TOKENS ────────────────────────────────── */
+:root {
+  --ink:   #0f0e0c;
+  --paper: #faf9f6;
+  --card:  #ffffff;
+  --surf:  #f5f4f1;
+  --muted: #6b6860;
+  --border:  rgba(15,14,12,.08);
+  --borders: rgba(15,14,12,.14);
+  --accent:  #4a3fa8;
+  --al:      #ebe9fd;
+  --teal:    #1a9470;
+  --tl:      #e0f4ed;
+  --amber:   #c47d10;
+  --aml:     #fef3dc;
+  --red:     #b03030;
+  --rl:      #fdeaea;
+  --sans:    'DM Sans', sans-serif;
+  --serif:   'Instrument Serif', Georgia, serif;
+}
+* { box-sizing:border-box; margin:0; padding:0; }
+body { font-family:var(--sans); background:var(--paper); color:var(--ink); height:100vh; display:flex; overflow:hidden; }
+
+/* ── SIDEBAR ──────────────────────────────────────── */
+.sidebar {
+  width:210px; flex-shrink:0; background:var(--card);
+  border-right:0.5px solid var(--border);
+  display:flex; flex-direction:column;
+  height:100vh; overflow-y:auto;
+}
+.sb-brand { padding:16px 14px 12px; border-bottom:0.5px solid var(--border); display:flex; align-items:center; gap:8px; cursor:pointer; text-decoration:none; }
+.sb-mark  { width:28px; height:28px; background:var(--accent); border-radius:7px; display:flex; align-items:center; justify-content:center; color:#fff; font-size:11px; font-weight:700; flex-shrink:0; }
+.sb-name  { font-size:14px; font-weight:600; color:var(--ink); }
+.sb-name span { color:var(--accent); }
+.sb-section { padding:10px 10px 4px; }
+.sb-lbl   { font-size:9px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.08em; padding:0 6px; margin-bottom:3px; display:block; }
+.sb-btn   {
+  display:flex; align-items:center; gap:8px;
+  padding:7px 8px; border-radius:7px; cursor:pointer;
+  font-size:12px; color:var(--muted); width:100%;
+  border:none; background:none; text-align:left;
+  transition:background .12s, color .12s; margin-bottom:1px;
+  font-family:var(--sans);
+}
+.sb-btn:hover { background:var(--surf); color:var(--ink); }
+.sb-btn.active { background:var(--al); color:var(--accent); font-weight:500; }
+.sb-btn.danger { color:var(--red); }
+.sb-btn.danger:hover { background:var(--rl); }
+.sb-icon { width:16px; height:16px; flex-shrink:0; opacity:.7; }
+.sb-btn.active .sb-icon, .sb-btn:hover .sb-icon { opacity:1; }
+.sb-foot { margin-top:auto; padding:10px; border-top:0.5px solid var(--border); }
+.sb-user { display:flex; align-items:center; gap:8px; padding:7px 8px; border-radius:8px; cursor:pointer; }
+.sb-user:hover { background:var(--surf); }
+.sb-avatar { width:28px; height:28px; border-radius:50%; background:var(--al); display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:600; color:var(--accent); flex-shrink:0; }
+.sb-uname { font-size:12px; font-weight:500; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.sb-uplan { font-size:10px; color:var(--muted); }
+.sb-badge { font-size:9px; padding:1px 6px; border-radius:20px; background:var(--aml); color:var(--amber); font-weight:600; margin-left:auto; flex-shrink:0; }
+
+/* ── MAIN ─────────────────────────────────────────── */
+.main { flex:1; display:flex; flex-direction:column; overflow:hidden; min-width:0; }
+.topbar { background:var(--card); border-bottom:0.5px solid var(--border); padding:12px 24px; display:flex; align-items:center; justify-content:space-between; flex-shrink:0; gap:12px; }
+.topbar-left h1 { font-size:17px; font-weight:500; color:var(--ink); }
+.topbar-left p  { font-size:12px; color:var(--muted); margin-top:1px; }
+.topbar-right   { display:flex; align-items:center; gap:8px; }
+.btn-primary { display:flex; align-items:center; gap:6px; padding:8px 16px; border-radius:8px; background:var(--accent); color:#fff; border:none; font-size:13px; font-weight:500; cursor:pointer; font-family:var(--sans); }
+.btn-primary:hover { opacity:.88; }
+.btn-outline  { padding:7px 14px; border-radius:8px; border:0.5px solid var(--borders); background:transparent; color:var(--ink); font-size:13px; cursor:pointer; font-family:var(--sans); }
+.btn-outline:hover { background:var(--surf); }
+
+/* ── PAGES ────────────────────────────────────────── */
+.page { display:none; flex:1; overflow-y:auto; flex-direction:column; }
+.page.active { display:flex; }
+.page-body { padding:24px; flex:1; }
+
+/* ── CARDS ────────────────────────────────────────── */
+.card { background:var(--card); border:0.5px solid var(--border); border-radius:12px; }
+.card-pad { padding:20px; }
+
+/* ── STAT ROW ─────────────────────────────────────── */
+.stats-row { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:20px; }
+.stat-card { padding:16px 18px; }
+.stat-lbl  { font-size:11px; color:var(--muted); margin-bottom:6px; }
+.stat-val  { font-family:var(--serif); font-size:28px; color:var(--ink); }
+.stat-sub  { font-size:11px; color:var(--muted); margin-top:2px; }
+
+/* ── UPGRADE BANNER ───────────────────────────────── */
+.upgrade-banner { background:var(--al); border:1px solid rgba(74,63,168,.15); border-radius:12px; padding:14px 18px; display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:18px; }
+.ub-text .ub-title { font-size:13px; font-weight:500; color:var(--accent); }
+.ub-text .ub-sub   { font-size:12px; color:#7c74d4; margin-top:2px; }
+.ub-actions { display:flex; align-items:center; gap:8px; flex-shrink:0; }
+.ub-btn  { padding:7px 14px; border-radius:8px; background:var(--accent); color:#fff; border:none; font-size:12px; font-weight:500; cursor:pointer; }
+.ub-close { font-size:18px; color:#7c74d4; cursor:pointer; line-height:1; padding:2px 4px; background:none; border:none; }
+
+/* ── QUICK ACTIONS ────────────────────────────────── */
+.quick-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:20px; }
+.quick-card { padding:14px; border-radius:10px; cursor:pointer; text-align:left; background:var(--card); border:0.5px solid var(--border); transition:all .12s; display:flex; flex-direction:column; gap:7px; font-family:var(--sans); width:100%; }
+.quick-card:hover { border-color:var(--accent); background:var(--al); }
+.quick-icon { width:30px; height:30px; border-radius:8px; display:flex; align-items:center; justify-content:center; }
+.quick-name { font-size:12px; font-weight:500; color:var(--ink); }
+.quick-desc { font-size:11px; color:var(--muted); line-height:1.4; }
+
+/* ── DOCS GRID ────────────────────────────────────── */
+.docs-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+.doc-card { padding:16px; cursor:pointer; transition:border-color .12s, transform .1s; position:relative; }
+.doc-card:hover { border-color:var(--accent); transform:translateY(-1px); }
+.doc-strip { height:3px; border-radius:2px; margin-bottom:10px; }
+.doc-title { font-size:13px; font-weight:500; color:var(--ink); margin-bottom:3px; line-height:1.3; }
+.doc-meta  { font-size:11px; color:var(--muted); margin-bottom:8px; }
+.doc-prog-wrap { display:flex; justify-content:space-between; font-size:10px; color:var(--muted); margin-bottom:3px; }
+.doc-prog-bg   { height:3px; background:var(--surf); border-radius:2px; }
+.doc-prog-fill { height:100%; border-radius:2px; }
+.doc-tags { display:flex; gap:4px; margin-top:7px; flex-wrap:wrap; }
+.doc-tag  { font-size:10px; padding:2px 7px; border-radius:20px; }
+.doc-del  { position:absolute; top:8px; right:8px; width:22px; height:22px; border-radius:5px; background:var(--surf); border:0.5px solid var(--border); display:none; align-items:center; justify-content:center; cursor:pointer; font-size:12px; color:var(--muted); }
+.doc-card:hover .doc-del { display:flex; }
+.doc-new  { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:7px; min-height:130px; border-style:dashed !important; border-color:var(--borders) !important; background:transparent !important; }
+.doc-new:hover { border-color:var(--accent) !important; background:var(--al) !important; }
+.doc-new-lbl { font-size:12px; font-weight:500; color:var(--muted); }
+.doc-new-sub { font-size:11px; color:var(--muted); text-align:center; line-height:1.4; }
+
+/* ── SECTION HEADING ──────────────────────────────── */
+.sec-hdr { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+.sec-title { font-size:13px; font-weight:600; color:var(--ink); }
+
+/* ── STREAK ───────────────────────────────────────── */
+.streak-card { background:var(--ink); border-radius:12px; padding:16px 20px; display:flex; align-items:center; gap:20px; margin-top:18px; position:relative; overflow:hidden; }
+.streak-glow { position:absolute; right:-40px; top:-40px; width:180px; height:180px; background:radial-gradient(circle,rgba(74,63,168,.4) 0%,transparent 65%); pointer-events:none; }
+.streak-num  { font-family:var(--serif); font-size:36px; color:#fff; }
+.streak-lbl  { font-size:9px; color:rgba(255,255,255,.4); text-transform:uppercase; letter-spacing:.07em; }
+.streak-sub  { font-size:12px; color:rgba(255,255,255,.45); margin-top:3px; }
+.streak-days { display:flex; gap:4px; margin-left:auto; }
+.sday { width:26px; height:26px; border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:9px; font-weight:500; }
+.sday.done  { background:var(--accent); color:#fff; }
+.sday.today { background:rgba(255,255,255,.12); color:rgba(255,255,255,.8); border:1px solid rgba(255,255,255,.25); }
+.sday.empty { background:rgba(255,255,255,.05); color:rgba(255,255,255,.25); }
+
+/* ── FEATURE PAGES ────────────────────────────────── */
+.fp-wrap  { max-width:860px; }
+.fp-title { font-size:22px; font-weight:500; color:var(--ink); margin-bottom:5px; }
+.fp-sub   { font-size:13px; color:var(--muted); line-height:1.65; margin-bottom:20px; }
+.fp-card  { margin-bottom:14px; }
+.fp-card-title { font-size:14px; font-weight:500; color:var(--ink); margin-bottom:6px; }
+.fp-card-desc  { font-size:13px; color:var(--muted); line-height:1.6; margin-bottom:14px; }
+.field    { margin-bottom:12px; }
+.label    { font-size:12px; font-weight:500; color:var(--ink); margin-bottom:4px; display:block; }
+.label span { font-weight:400; color:var(--muted); }
+.inp      { width:100%; padding:9px 11px; border:0.5px solid var(--borders); border-radius:8px; font-size:13px; background:var(--card); color:var(--ink); font-family:var(--sans); outline:none; }
+.inp:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(74,63,168,.08); }
+textarea.inp { resize:vertical; line-height:1.65; }
+select.inp   { cursor:pointer; }
+.fp-row   { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+.fp-grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.fp-btn   { padding:9px 20px; border-radius:8px; font-size:13px; font-weight:500; cursor:pointer; border:none; font-family:var(--sans); }
+.fp-btn.pr  { background:var(--accent); color:#fff; }
+.fp-btn.pr:hover { opacity:.88; }
+.fp-btn.gr  { background:var(--teal); color:#fff; }
+.fp-btn.ol  { background:transparent; border:0.5px solid var(--borders); color:var(--ink); }
+.fp-btn.ol:hover { background:var(--surf); }
+.fp-btn:disabled { opacity:.5; cursor:not-allowed; }
+.result-box { background:var(--surf); border-radius:8px; padding:12px 14px; font-size:13px; line-height:1.75; min-height:50px; white-space:pre-wrap; }
+.loading   { display:none; align-items:center; gap:7px; font-size:12px; color:var(--accent); padding:6px 0; }
+@keyframes sp { to { transform:rotate(360deg); } }
+.spinner   { width:12px; height:12px; border:2px solid rgba(74,63,168,.2); border-top-color:var(--accent); border-radius:50%; animation:sp .7s linear infinite; flex-shrink:0; }
+.mode-row  { display:flex; gap:5px; flex-wrap:wrap; margin-bottom:10px; }
+.mode-btn  { padding:4px 11px; border-radius:20px; font-size:12px; cursor:pointer; border:0.5px solid var(--borders); background:var(--card); color:var(--muted); font-family:var(--sans); }
+.mode-btn.active { background:var(--al); border-color:rgba(74,63,168,.3); color:var(--accent); }
+.fmt-row   { display:flex; gap:5px; flex-wrap:wrap; margin-bottom:10px; }
+.fmt-btn   { padding:3px 10px; border-radius:20px; font-size:11px; cursor:pointer; border:0.5px solid var(--borders); background:var(--card); color:var(--muted); font-family:var(--sans); }
+.fmt-btn.active { background:var(--al); border-color:rgba(74,63,168,.3); color:var(--accent); }
+.score-ring { width:54px; height:54px; border-radius:50%; border:4px solid var(--teal); display:flex; align-items:center; justify-content:center; flex-direction:column; flex-shrink:0; }
+.score-ring.warn   { border-color:var(--amber); }
+.score-ring.danger { border-color:var(--red); }
+.score-pct { font-size:14px; font-weight:600; color:var(--ink); }
+.score-sub { font-size:9px; color:var(--muted); }
+.sg { border-left:3px solid var(--accent); padding:7px 10px; margin-bottom:7px; background:var(--surf); border-radius:0 6px 6px 0; }
+.sg-type  { font-size:9px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; margin-bottom:2px; }
+.sg-issue { font-size:12px; color:var(--ink); }
+.sg-fix   { font-size:11px; color:var(--teal); margin-top:2px; }
+.ref-item { padding:8px 0; border-bottom:0.5px solid var(--border); }
+.ref-item:last-child { border-bottom:none; }
+
+/* ── SUB TABS ─────────────────────────────────────── */
+.sub-tabs  { display:flex; border-bottom:1px solid var(--border); margin-bottom:16px; }
+.sub-tab   { padding:8px 16px; font-size:13px; font-weight:500; cursor:pointer; border-bottom:2px solid transparent; color:var(--muted); transition:all .1s; }
+.sub-tab:hover { color:var(--ink); }
+.sub-tab.active { color:var(--accent); border-bottom-color:var(--accent); }
+.sub-panel { display:none; }
+.sub-panel.active { display:block; }
+
+/* ── PDF LAB ──────────────────────────────────────── */
+.pdf-tools-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:16px; }
+.pdf-tool-card {
+  padding:14px; border-radius:10px; cursor:pointer; text-align:left;
+  background:var(--card); border:0.5px solid var(--border);
+  transition:all .12s; display:flex; flex-direction:column; gap:6px;
+  font-family:var(--sans);
+}
+.pdf-tool-card:hover { border-color:var(--accent); background:var(--al); }
+.pdf-tool-card.selected { border-color:var(--accent); background:var(--al); }
+.pdf-tool-icon { font-size:20px; }
+.pdf-tool-name { font-size:13px; font-weight:500; color:var(--ink); }
+.pdf-tool-desc { font-size:11px; color:var(--muted); line-height:1.4; }
+.pdf-drop-zone {
+  border:2px dashed var(--borders); border-radius:10px;
+  padding:32px; text-align:center; cursor:pointer;
+  transition:all .15s; background:var(--card);
+}
+.pdf-drop-zone:hover, .pdf-drop-zone.drag-over { border-color:var(--accent); background:var(--al); }
+.pdf-drop-icon { font-size:28px; margin-bottom:8px; }
+.pdf-drop-text { font-size:13px; font-weight:500; color:var(--ink); margin-bottom:3px; }
+.pdf-drop-sub  { font-size:12px; color:var(--muted); }
+.pdf-file-list { margin-top:10px; }
+.pdf-file-item { display:flex; align-items:center; gap:8px; padding:7px 10px; background:var(--surf); border-radius:7px; margin-bottom:5px; font-size:12px; }
+.pdf-file-name { flex:1; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.pdf-file-size { font-size:11px; color:var(--muted); flex-shrink:0; }
+.pdf-file-del  { cursor:pointer; color:var(--muted); font-size:14px; flex-shrink:0; }
+.pdf-file-del:hover { color:var(--red); }
+.pdf-active-area { background:var(--card); border:0.5px solid var(--border); border-radius:12px; padding:20px; }
+.pdf-result-box { background:var(--surf); border-radius:8px; padding:12px 14px; }
+
+/* ── FORMAT TEMPLATES ─────────────────────────────── */
+.fmt-tpl-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.fmt-tpl  { border:1.5px solid var(--border); border-radius:9px; padding:12px; cursor:pointer; transition:all .12s; }
+.fmt-tpl:hover, .fmt-tpl.sel { border-color:var(--accent); background:var(--al); }
+.fmt-tpl-name   { font-size:13px; font-weight:600; color:var(--ink); margin-bottom:3px; }
+.fmt-tpl-detail { font-size:11px; color:var(--muted); line-height:1.45; }
+.cl-item  { display:flex; align-items:center; gap:8px; padding:6px 0; border-bottom:0.5px solid var(--border); font-size:12px; cursor:pointer; }
+.cl-item:last-child { border-bottom:none; }
+.cl-box   { width:15px; height:15px; border-radius:4px; border:1.5px solid var(--borders); flex-shrink:0; display:flex; align-items:center; justify-content:center; }
+.cl-box.done { background:var(--teal); border-color:var(--teal); }
+
+/* ── MODAL ────────────────────────────────────────── */
+.modal-ov { display:none; position:fixed; inset:0; background:rgba(0,0,0,.35); z-index:999; align-items:center; justify-content:center; }
+.modal-ov.open { display:flex !important; }
+.modal    { background:var(--card); border-radius:14px; padding:22px; width:400px; max-width:92%; box-shadow:0 8px 32px rgba(0,0,0,.12); }
+.modal-title { font-size:16px; font-weight:500; color:var(--ink); margin-bottom:4px; }
+.modal-sub   { font-size:13px; color:var(--muted); margin-bottom:16px; }
+.modal-inp   { width:100%; padding:9px 11px; border-radius:8px; border:0.5px solid var(--borders); font-size:13px; font-family:var(--sans); color:var(--ink); background:var(--card); outline:none; margin-bottom:10px; }
+.modal-inp:focus { border-color:var(--accent); }
+.modal-btns { display:flex; gap:8px; margin-top:6px; }
+.modal-cancel { flex:1; padding:9px; border-radius:8px; border:0.5px solid var(--borders); background:transparent; color:var(--ink); font-size:13px; cursor:pointer; font-family:var(--sans); }
+.modal-ok     { flex:2; padding:9px; border-radius:8px; background:var(--accent); color:#fff; border:none; font-size:13px; font-weight:500; cursor:pointer; font-family:var(--sans); }
+.modal-ok:hover { opacity:.88; }
+.modal-ok:disabled { opacity:.5; cursor:not-allowed; }
+
+/* ── TOAST ────────────────────────────────────────── */
+.toast-wrap { position:fixed; bottom:20px; right:20px; z-index:9999; display:flex; flex-direction:column; gap:6px; pointer-events:none; }
+.toast { padding:10px 16px; border-radius:9px; font-size:13px; font-weight:500; max-width:340px; box-shadow:0 4px 16px rgba(0,0,0,.15); animation:toast-in .2s ease; }
+@keyframes toast-in { from { transform:translateX(20px); opacity:0; } to { transform:translateX(0); opacity:1; } }
+.toast.success { background:#1a9470; color:#fff; }
+.toast.error   { background:#b03030; color:#fff; }
+.toast.info    { background:var(--ink); color:#fff; }
+
+/* ── UTILS ────────────────────────────────────────── */
+.tag { font-size:10px; padding:2px 7px; border-radius:20px; }
+</style>
+</head>
+<body>
+
+<!-- ════════ SIDEBAR ════════ -->
+<nav class="sidebar">
+  <a class="sb-brand" href="/" onclick="event.preventDefault();showPage('home')">
+    <div class="sb-mark">DX</div>
+    <div class="sb-name">DocX<span>Mate</span></div>
+  </a>
+
+  <div class="sb-section">
+    <span class="sb-lbl">Workspace</span>
+    <button class="sb-btn active" id="nav-home" onclick="showPage('home')">
+      <svg class="sb-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1" y="1" width="6" height="6" rx="1.5"/><rect x="9" y="1" width="6" height="6" rx="1.5"/><rect x="1" y="9" width="6" height="6" rx="1.5"/><rect x="9" y="9" width="6" height="6" rx="1.5"/></svg>
+      Dashboard
+    </button>
+    <button class="sb-btn" id="nav-newdoc" onclick="openNewDoc()">
+      <svg class="sb-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="2" width="12" height="12" rx="2"/><path d="M5 8h6M8 5v6"/></svg>
+      New document
+    </button>
+  </div>
+
+  <div class="sb-section">
+    <span class="sb-lbl">AI Tools</span>
+    <button class="sb-btn" id="nav-kickstarter" onclick="window.location.href='/kickstarter'">
+      <svg class="sb-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M8 1l1.8 4.5H15L10.5 8.3l1.8 4.5L8 10.2 3.7 12.8l1.8-4.5L1 5.5h5.2z"/></svg>
+      Research Kickstarter
+    </button>
+    <button class="sb-btn" id="nav-citation" onclick="showPage('citation')">
+      <svg class="sb-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 14l3-8h4l3 8"/><path d="M4.5 10h7"/></svg>
+      Citation manager
+    </button>
+    <button class="sb-btn" id="nav-plagiarism" onclick="showPage('plagiarism')">
+      <svg class="sb-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="5.5"/><path d="M8 5.5v3l2 1.5"/></svg>
+      Plagiarism check
+    </button>
+    <button class="sb-btn" id="nav-paraphrase" onclick="showPage('paraphrase')">
+      <svg class="sb-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 10l4-4 4 4M7 6v7"/></svg>
+      Paraphrasing
+    </button>
+    <button class="sb-btn" id="nav-writing" onclick="showPage('writing')">
+      <svg class="sb-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 12l7.5-7.5 2 2L5 14H3v-2z"/></svg>
+      AI writing coach
+    </button>
+    <button class="sb-btn" id="nav-pipeline" onclick="showPage('pipeline')">
+      <svg class="sb-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 10l4-4 4 4"/><rect x="2" y="11" width="12" height="3" rx="1"/></svg>
+      SmartDoc pipeline
+    </button>
+    <button class="sb-btn" id="nav-studio" onclick="showPage('studio')">
+      <svg class="sb-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="2" width="12" height="12" rx="2"/><path d="M5 6h6M5 9h4M5 12h5"/></svg>
+      SmartDoc Studio
+    </button>
+    <button class="sb-btn" id="nav-pdf" onclick="showPage('pdf')">
+      <svg class="sb-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 1h6l5 5v9H1V1h3z"/><path d="M9 1v5h6"/><path d="M4 9h8M4 12h5"/></svg>
+      PDF Lab
+    </button>
+  </div>
+
+  <div class="sb-section">
+    <span class="sb-lbl">Account</span>
+    <button class="sb-btn" id="nav-profile" onclick="showPage('profile')">
+      <svg class="sb-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="5.5" r="3"/><path d="M2 15c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/></svg>
+      Profile
+    </button>
+    <button class="sb-btn danger" onclick="doSignOut()">
+      <svg class="sb-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M5 8h8M10 5l3 3-3 3M9 4V2H2v12h7v-2"/></svg>
+      Sign out
+    </button>
+  </div>
+
+  <div class="sb-foot">
+    <div class="sb-user">
+      <div class="sb-avatar" id="sb-avatar">?</div>
+      <div style="flex:1;min-width:0;">
+        <div class="sb-uname" id="sb-name">Loading…</div>
+        <div class="sb-uplan" id="sb-plan">free plan</div>
+      </div>
+      <div class="sb-badge" id="sb-badge">Free</div>
+    </div>
+  </div>
+</nav>
+
+<!-- ════════ MAIN ════════ -->
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-left">
+      <h1 id="topbar-h">Dashboard</h1>
+      <p   id="topbar-s">Your documents and tools</p>
+    </div>
+    <div class="topbar-right">
+      <button class="btn-outline" onclick="showPage('pipeline')">SmartDoc pipeline</button>
+      <button class="btn-primary"  onclick="openNewDoc()">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="white" stroke-width="1.8"><path d="M6 1v10M1 6h10"/></svg>
+        New document
+      </button>
+    </div>
+  </div>
+
+  <!-- ── HOME ── -->
+  <div class="page active" id="page-home">
+    <div class="page-body">
+      <div class="upgrade-banner" id="upgrade-banner">
+        <div class="ub-text">
+          <div class="ub-title">You are on the Free plan</div>
+          <div class="ub-sub">Upgrade to Pro for unlimited AI requests, full reports, and DOCX export.</div>
+        </div>
+        <div class="ub-actions">
+          <button class="ub-btn" onclick="showPage('profile')">Upgrade to Pro</button>
+          <button class="ub-close" onclick="this.closest('.upgrade-banner').style.display='none'">&#215;</button>
+        </div>
+      </div>
+      <div class="stats-row">
+        <div class="card stat-card"><div class="stat-lbl">Total words written</div><div class="stat-val" id="stat-words">0</div><div class="stat-sub">across all documents</div></div>
+        <div class="card stat-card"><div class="stat-lbl">Writing streak</div><div class="stat-val" id="stat-streak">0</div><div class="stat-sub">days in a row</div></div>
+        <div class="card stat-card"><div class="stat-lbl">Documents</div><div class="stat-val" id="stat-docs">0</div><div class="stat-sub">saved locally</div></div>
+        <div class="card stat-card"><div class="stat-lbl">AI requests today</div><div class="stat-val" id="stat-ai">0/20</div><div class="stat-sub">resets at midnight</div></div>
+      </div>
+      <div class="sec-hdr"><span class="sec-title">Quick actions</span></div>
+      <div class="quick-grid" style="margin-bottom:20px;">
+        <button class="quick-card" onclick="window.location.href='/kickstarter'"><div class="quick-icon" style="background:var(--al)">&#9733;</div><div class="quick-name">Research Kickstarter</div><div class="quick-desc">Full blueprint from your topic</div></button>
+        <button class="quick-card" onclick="openNewDoc()"><div class="quick-icon" style="background:var(--tl)">&#43;</div><div class="quick-name">New document</div><div class="quick-desc">Open the Smart Editor</div></button>
+        <button class="quick-card" onclick="showPage('plagiarism')"><div class="quick-icon" style="background:var(--rl)">&#9679;</div><div class="quick-name">Check plagiarism</div><div class="quick-desc">Scan text for similarity</div></button>
+        <button class="quick-card" onclick="showPage('citation')"><div class="quick-icon" style="background:var(--aml)">A</div><div class="quick-name">Fetch citation</div><div class="quick-desc">Paste a DOI and format</div></button>
+      </div>
+      <div class="sec-hdr"><span class="sec-title">Your documents</span></div>
+      <div class="docs-grid" id="docs-grid">
+        <div class="card doc-card doc-new" onclick="openNewDoc()">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="var(--accent)" stroke-width="1.5"><path d="M10 3v14M3 10h14"/></svg>
+          <div class="doc-new-lbl">New document</div>
+          <div class="doc-new-sub">Opens the Smart Editor with 7 chapters</div>
+        </div>
+      </div>
+      <div class="streak-card">
+        <div class="streak-glow"></div>
+        <div><div class="streak-lbl">Writing streak</div><div class="streak-num" id="streak-num">0 days</div><div class="streak-sub">Write every day to build your streak</div></div>
+        <div class="streak-days" id="streak-days"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── CITATION ── -->
+  <div class="page" id="page-citation">
+    <div class="page-body"><div class="fp-wrap">
+      <div class="fp-title">Citation Manager</div>
+      <div class="fp-sub">Fetch a single reference by DOI or title — or paste a bulk list and reformat them all at once.</div>
+      <div class="sub-tabs">
+        <div class="sub-tab active" id="cst-single" onclick="setCiteSubTab('single')">Single reference</div>
+        <div class="sub-tab" id="cst-bulk" onclick="setCiteSubTab('bulk')">Bulk formatter</div>
+      </div>
+      <!-- Single -->
+      <div class="sub-panel active" id="csp-single">
+        <div class="card card-pad fp-card">
+          <div class="fmt-row" id="cite-fmt-row">
+            <button class="fmt-btn active" onclick="setCiteFmt(this,'APA')">APA</button>
+            <button class="fmt-btn" onclick="setCiteFmt(this,'Vancouver')">Vancouver</button>
+            <button class="fmt-btn" onclick="setCiteFmt(this,'MLA')">MLA</button>
+            <button class="fmt-btn" onclick="setCiteFmt(this,'Chicago')">Chicago</button>
+            <button class="fmt-btn" onclick="setCiteFmt(this,'Harvard')">Harvard</button>
+            <button class="fmt-btn" onclick="setCiteFmt(this,'IEEE')">IEEE</button>
+          </div>
+          <div style="display:flex;gap:8px;margin-bottom:10px;">
+            <div class="field" style="flex:1"><label class="label">DOI, PMID or article title</label><input class="inp" id="cite-q" placeholder="e.g. 10.1016/j.compedu.2023.104812" onkeydown="if(event.key==='Enter')fetchCite()"></div>
+            <div class="field" style="flex:0 0 100px"><label class="label">Type</label><select class="inp" id="cite-t"><option>DOI</option><option>PMID</option><option>Title</option></select></div>
+          </div>
+          <div class="loading" id="cite-ld"><span class="spinner"></span>Fetching and formatting…</div>
+          <div class="fp-row" style="margin-top:0"><button class="fp-btn pr" onclick="fetchCite()">Fetch &amp; format</button></div>
+        </div>
+        <div class="card card-pad fp-card" id="cite-res" style="display:none;">
+          <div class="label" id="cite-res-lbl" style="margin-bottom:7px;">APA Citation</div>
+          <div class="result-box" id="cite-res-text"></div>
+          <div id="cite-tags" style="margin-top:7px;"></div>
+          <div class="fp-row"><button class="fp-btn ol" onclick="cpText('cite-res-text')">Copy</button><button class="fp-btn pr" onclick="saveCitation()">Save to library</button></div>
+        </div>
+        <div class="card card-pad fp-card">
+          <div class="fp-card-title">Saved references (<span id="cite-saved-ct">0</span>)</div>
+          <div id="cite-saved-list" style="font-size:12px;color:var(--muted);">No citations saved yet.</div>
+        </div>
+      </div>
+      <!-- Bulk -->
+      <div class="sub-panel" id="csp-bulk">
+        <div class="card card-pad fp-card">
+          <div class="fp-card-desc">Paste any number of references in any mixed format. Pick your target style and click Format all.</div>
+          <div class="fmt-row" id="bulk-fmt-row">
+            <button class="fmt-btn active" onclick="setBulkFmt(this,'APA')">APA 7th</button>
+            <button class="fmt-btn" onclick="setBulkFmt(this,'Vancouver')">Vancouver</button>
+            <button class="fmt-btn" onclick="setBulkFmt(this,'MLA')">MLA</button>
+            <button class="fmt-btn" onclick="setBulkFmt(this,'Chicago')">Chicago</button>
+            <button class="fmt-btn" onclick="setBulkFmt(this,'Harvard')">Harvard</button>
+            <button class="fmt-btn" onclick="setBulkFmt(this,'IEEE')">IEEE</button>
+          </div>
+          <div class="field">
+            <label class="label">Paste your references <span id="bulk-count">(0 detected)</span></label>
+            <textarea class="inp" id="bulk-inp" style="min-height:180px;font-family:monospace;font-size:12px;" placeholder="1. Smith J et al. Title. Journal. 2022;45:112.&#10;2. Kumar R. Another title. Lancet. 2021." oninput="updateBulkCount()"></textarea>
+          </div>
+          <div class="loading" id="bulk-ld"><span class="spinner"></span>Formatting all references…</div>
+          <div class="fp-row"><button class="fp-btn pr" onclick="runBulkFormat()">Format all</button><button class="fp-btn ol" onclick="document.getElementById('bulk-inp').value='';updateBulkCount()">Clear</button></div>
+        </div>
+        <div class="card card-pad fp-card" id="bulk-res" style="display:none;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+            <div class="fp-card-title" id="bulk-res-title">Formatted references</div>
+            <div class="fp-row" style="margin:0;"><button class="fp-btn ol" onclick="copyBulkAll()">Copy all</button><button class="fp-btn ol" onclick="downloadBulkRefs()">Download .txt</button></div>
+          </div>
+          <div id="bulk-res-list"></div>
+        </div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- ── PLAGIARISM ── -->
+  <div class="page" id="page-plagiarism">
+    <div class="page-body"><div class="fp-wrap">
+      <div class="fp-title">Plagiarism Check</div>
+      <div class="fp-sub">Check similarity and rewrite flagged sections — with your inline citations [1] (Author, Year) preserved exactly.</div>
+      <div class="card card-pad fp-card">
+        <div class="field"><label class="label">Paste your text</label><textarea class="inp" id="plag-text" style="min-height:140px;" placeholder="Paste text here…"></textarea></div>
+        <div class="loading" id="plag-ld"><span class="spinner"></span>Analysing…</div>
+        <div class="fp-row"><button class="fp-btn pr" onclick="runPlag()">Check plagiarism</button><button class="fp-btn ol" onclick="document.getElementById('plag-text').value='';document.getElementById('plag-res').style.display='none';document.getElementById('plag-rw-res').style.display='none'">Clear</button></div>
+      </div>
+      <div class="card card-pad fp-card" id="plag-res" style="display:none;">
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px;">
+          <div class="score-ring" id="plag-ring"><div class="score-pct" id="plag-pct">0%</div><div class="score-sub">match</div></div>
+          <div><div style="font-size:14px;font-weight:500;" id="plag-verdict"></div><div style="font-size:12px;color:var(--muted);margin-top:2px;" id="plag-sub"></div></div>
+        </div>
+        <div style="font-size:11px;font-weight:600;color:var(--muted);margin-bottom:5px;">Annotated text</div>
+        <div class="result-box" id="plag-hl" style="line-height:2;font-size:12px;"></div>
+        <div id="plag-src" style="margin-top:9px;"></div>
+        <div style="border-top:0.5px solid var(--border);margin-top:14px;padding-top:14px;">
+          <div style="font-size:13px;font-weight:500;margin-bottom:3px;">Rewrite — preserve citations</div>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:8px;">Inline citations [1] (Author,Year) are kept intact.</div>
+          <div class="mode-row" id="plag-rw-modes">
+            <button class="mode-btn active" onclick="setPRMode(this,'Academic')">Academic</button>
+            <button class="mode-btn" onclick="setPRMode(this,'Formal')">Formal</button>
+            <button class="mode-btn" onclick="setPRMode(this,'Concise')">Concise</button>
+          </div>
+          <div class="loading" id="plag-rw-ld"><span class="spinner"></span>Rewriting…</div>
+          <div class="fp-row"><button class="fp-btn gr" onclick="runPlagRw()">Rewrite (preserve citations)</button><button class="fp-btn ol" onclick="runPlag()">Re-check</button></div>
+        </div>
+      </div>
+      <div class="card card-pad fp-card" id="plag-rw-res" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;flex-wrap:wrap;gap:8px;">
+          <div style="font-size:13px;font-weight:500;">Rewritten text</div>
+          <div class="fp-row" style="margin:0;"><button class="fp-btn ol" onclick="cpText('plag-rw-out')" style="font-size:12px;">Copy</button></div>
+        </div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:7px;" id="plag-cites-kept"></div>
+        <div class="result-box" id="plag-rw-out" style="font-size:12px;line-height:1.85;"></div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- ── PARAPHRASE ── -->
+  <div class="page" id="page-paraphrase">
+    <div class="page-body"><div class="fp-wrap">
+      <div class="fp-title">Paraphrasing</div>
+      <div class="fp-sub">Rewrite in five modes to reduce similarity while maintaining meaning.</div>
+      <div class="card card-pad fp-card">
+        <div class="mode-row" id="para-modes">
+          <button class="mode-btn active" onclick="setParaMode(this,'Academic')">Academic</button>
+          <button class="mode-btn" onclick="setParaMode(this,'Concise')">Concise</button>
+          <button class="mode-btn" onclick="setParaMode(this,'Creative')">Creative</button>
+          <button class="mode-btn" onclick="setParaMode(this,'Formal')">Formal</button>
+          <button class="mode-btn" onclick="setParaMode(this,'Simple')">Simple</button>
+        </div>
+        <div class="fp-grid2">
+          <div class="field"><label class="label">Original text</label><textarea class="inp" id="para-inp" style="min-height:160px;" placeholder="Paste text…"></textarea></div>
+          <div class="field"><label class="label">Rewritten output</label><div class="result-box" id="para-out" style="min-height:160px;">Output will appear here.</div></div>
+        </div>
+        <div class="loading" id="para-ld"><span class="spinner"></span>Rewriting…</div>
+        <div id="para-stats" style="font-size:11px;color:var(--muted);margin-top:7px;"></div>
+        <div class="fp-row"><button class="fp-btn pr" onclick="runPara()">Paraphrase</button><button class="fp-btn ol" onclick="cpText('para-out')">Copy output</button><button class="fp-btn ol" onclick="document.getElementById('para-inp').value='';document.getElementById('para-out').textContent='Output will appear here.'">Clear</button></div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- ── AI WRITING ── -->
+  <div class="page" id="page-writing">
+    <div class="page-body"><div class="fp-wrap">
+      <div class="fp-title">AI Writing Coach</div>
+      <div class="fp-sub">Grammar, clarity, academic tone, shorten, expand — structured suggestions for every issue.</div>
+      <div class="card card-pad fp-card">
+        <div class="mode-row" id="writing-modes">
+          <button class="mode-btn active" onclick="setWMode(this,'grammar')">Grammar check</button>
+          <button class="mode-btn" onclick="setWMode(this,'clarity')">Clarity</button>
+          <button class="mode-btn" onclick="setWMode(this,'academic')">Academic tone</button>
+          <button class="mode-btn" onclick="setWMode(this,'shorten')">Shorten</button>
+          <button class="mode-btn" onclick="setWMode(this,'expand')">Expand</button>
+        </div>
+        <div class="field"><label class="label">Your text</label><textarea class="inp" id="writing-text" style="min-height:130px;" placeholder="Paste your writing…"></textarea></div>
+        <div class="loading" id="writing-ld"><span class="spinner"></span>Analysing…</div>
+        <div class="fp-row"><button class="fp-btn pr" onclick="runWriting()">Analyse with AI</button><button class="fp-btn ol" onclick="document.getElementById('writing-text').value='';document.getElementById('writing-res').style.display='none'">Clear</button></div>
+      </div>
+      <div class="card card-pad fp-card" id="writing-res" style="display:none;">
+        <div class="fp-card-title" style="margin-bottom:10px;">Suggestions</div>
+        <div id="writing-sugs"></div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- ── SMARTDOC PIPELINE ── -->
+  <div class="page" id="page-pipeline">
+    <div class="page-body"><div class="fp-wrap">
+      <div class="fp-title">SmartDoc Pipeline</div>
+      <div class="fp-sub">Paste your document and run a full automated pipeline — format, plagiarism, rewrite, citation check, grammar — in one click.</div>
+      <div class="card card-pad fp-card">
+        <div class="field"><label class="label">Paste your document text</label><textarea class="inp" id="pipe-text" style="min-height:140px;" placeholder="Paste your thesis section or full document…"></textarea></div>
+        <div class="field"><label class="label">University format</label>
+          <select class="inp" id="pipe-uni">
+            <option value="apa7">APA 7th Edition</option>
+            <option value="vancouver">Vancouver — Medical / Health</option>
+            <option value="iit">IIT India — PhD / M.Tech</option>
+            <option value="du">Delhi University — Masters &amp; PhD</option>
+            <option value="oxford">Oxford — DPhil</option>
+            <option value="ieee">IEEE — Engineering / CS</option>
+          </select>
+        </div>
+        <div class="loading" id="pipe-ld"><span class="spinner"></span>Running pipeline… 30–60 seconds</div>
+        <div class="fp-row"><button class="fp-btn pr" onclick="runPipeline()">Run SmartDoc pipeline</button></div>
+      </div>
+      <div class="card card-pad fp-card" id="pipe-res" style="display:none;">
+        <div class="fp-card-title">Pipeline complete</div>
+        <div id="pipe-metrics" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px;"></div>
+        <div id="pipe-changes" style="font-size:13px;color:var(--ink);line-height:1.8;margin-bottom:12px;"></div>
+        <div style="font-size:12px;font-weight:500;color:var(--muted);margin-bottom:6px;">Rewritten text</div>
+        <div class="result-box" id="pipe-rewritten" style="max-height:300px;overflow-y:auto;"></div>
+        <div class="fp-row" style="margin-top:10px;"><button class="fp-btn ol" onclick="cpText('pipe-rewritten')">Copy</button></div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- ── SMARTDOC STUDIO ── -->
+  <div class="page" id="page-studio">
+    <div class="page-body"><div class="fp-wrap">
+      <div class="fp-title">SmartDoc Studio</div>
+      <div class="fp-sub">Paste your full manuscript. The Studio formats it, matches inline citations to references, renumbers endnotes consistently, and exports a submission-ready document.</div>
+      <div class="card card-pad fp-card">
+        <div class="fp-grid2">
+          <div class="field"><label class="label">Font</label><select class="inp" id="studio-font"><option>Times New Roman</option><option>Arial</option><option>Calibri</option><option>Georgia</option></select></div>
+          <div class="field"><label class="label">Size</label><select class="inp" id="studio-size"><option value="12">12pt (standard)</option><option value="11">11pt</option><option value="10">10pt (IEEE)</option></select></div>
+          <div class="field"><label class="label">Reference style</label><select class="inp" id="studio-ref"><option>APA</option><option>Vancouver</option><option>MLA</option><option>Chicago</option><option>Harvard</option><option>IEEE</option></select></div>
+          <div class="field"><label class="label">Citation format</label><select class="inp" id="studio-cite"><option value="numbered">Numbered [1]</option><option value="author-year">Author-year (Smith, 2023)</option><option value="superscript">Superscript ¹</option></select></div>
+        </div>
+        <div class="field"><label class="label">Manuscript text</label><textarea class="inp" id="studio-text" style="min-height:160px;" placeholder="Paste your full manuscript with inline citations and text…"></textarea></div>
+        <div class="field"><label class="label">Reference list <span>(paste all references here)</span></label><textarea class="inp" id="studio-refs" style="min-height:90px;font-family:monospace;font-size:12px;" placeholder="1. Smith J et al. Title. Journal. 2022.&#10;2. Kumar R. Title. Publisher; 2021."></textarea></div>
+        <div class="loading" id="studio-ld"><span class="spinner"></span>Processing manuscript…</div>
+        <div class="fp-row"><button class="fp-btn pr" onclick="runStudio()">Process &amp; format</button><button class="fp-btn ol" onclick="clearStudio()">Clear</button></div>
+      </div>
+      <div class="card card-pad fp-card" id="studio-res" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+          <div class="fp-card-title">Manuscript processed</div>
+          <div class="fp-row" style="margin:0;"><button class="fp-btn ol" onclick="cpText('studio-out')">Copy text</button><button class="fp-btn pr" onclick="downloadStudio()">Download .txt</button></div>
+        </div>
+        <div id="studio-metrics" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;"></div>
+        <div style="font-size:12px;font-weight:500;color:var(--muted);margin-bottom:5px;">Formatted manuscript</div>
+        <div class="result-box" id="studio-out" style="max-height:380px;overflow-y:auto;font-size:12px;line-height:1.8;"></div>
+        <div style="margin-top:12px;font-size:12px;font-weight:500;color:var(--muted);margin-bottom:5px;">Endnotes / references</div>
+        <div class="result-box" id="studio-endnotes" style="max-height:220px;overflow-y:auto;font-size:12px;line-height:1.8;"></div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- ── PDF LAB ── -->
+  <div class="page" id="page-pdf">
+    <div class="page-body"><div class="fp-wrap" style="max-width:960px;">
+      <div class="fp-title">PDF Lab</div>
+      <div class="fp-sub">Merge, split, compress, convert, watermark, protect — all PDF tools in one place. No file size limits. Files processed locally.</div>
+      <div class="pdf-tools-grid" id="pdf-tool-grid">
+        <!-- Filled by JS -->
+      </div>
+      <div id="pdf-active" style="display:none;">
+        <!-- Active tool UI inserted by JS -->
+      </div>
+    </div></div>
+  </div>
+
+  <!-- ── PROFILE ── -->
+  <div class="page" id="page-profile">
+    <div class="page-body"><div class="fp-wrap">
+      <div class="fp-title">Profile &amp; Account</div>
+      <div class="fp-sub">Your account details, usage, and plan.</div>
+      <div class="card card-pad fp-card">
+        <div class="fp-card-title">Account</div>
+        <div style="font-size:13px;color:var(--muted);line-height:2.2;">
+          <div>Name: <b id="prof-name" style="color:var(--ink);">—</b></div>
+          <div>Email: <b id="prof-email" style="color:var(--ink);">—</b></div>
+          <div>University: <b id="prof-uni" style="color:var(--ink);">—</b></div>
+          <div>Plan: <b id="prof-plan" style="color:var(--ink);">—</b></div>
+          <div>AI requests today: <b id="prof-ai" style="color:var(--ink);">—</b></div>
+        </div>
+      </div>
+      <div class="card card-pad fp-card" style="border:2px solid var(--accent);background:var(--al);">
+        <div class="fp-card-title" style="color:var(--accent);">Upgrade to Pro</div>
+        <div class="fp-card-desc" style="color:#7c74d4;">Unlimited AI requests, full plagiarism reports, DOCX export, all format templates.</div>
+        <div style="font-size:22px;font-weight:600;color:var(--accent);margin-bottom:12px;">&#8377;499 / month</div>
+        <button class="fp-btn pr" onclick="alert('Payment integration coming soon.')">Upgrade to Pro</button>
+      </div>
+      <div class="card card-pad fp-card">
+        <div class="fp-card-title">Sign out</div>
+        <div class="fp-card-desc">Sign out and return to the login page.</div>
+        <button class="fp-btn ol" onclick="doSignOut()">Sign out</button>
+      </div>
+    </div></div>
+  </div>
+
+</div><!-- end .main -->
+
+<!-- ════════ NEW DOCUMENT MODAL ════════ -->
+<div class="modal-ov" id="new-doc-modal">
+  <div class="modal">
+    <div class="modal-title">Create new document</div>
+    <div class="modal-sub">Opens the Smart Editor with 7 chapters ready to write.</div>
+    <label style="font-size:12px;font-weight:500;color:var(--ink);display:block;margin-bottom:4px;">Document title</label>
+    <input class="modal-inp" id="new-doc-title" placeholder="e.g. Impact of AI on Higher Education" onkeydown="if(event.key==='Enter')createDoc()">
+    <label style="font-size:12px;font-weight:500;color:var(--ink);display:block;margin-bottom:4px;">Type</label>
+    <select class="modal-inp" id="new-doc-type">
+      <option>PhD / Doctoral thesis</option>
+      <option>Master's thesis</option>
+      <option>Bachelor's dissertation</option>
+      <option>Research paper</option>
+    </select>
+    <label style="font-size:12px;font-weight:500;color:var(--ink);display:block;margin-bottom:4px;">University format</label>
+    <select class="modal-inp" id="new-doc-uni-key" onchange="updateFormatPreview(this.value)">
+      <option value="">-- Select university (auto-applies format) --</option>
+      <option value="dnb">DNB / NBEMS (National Board of Examinations)</option>
+      <option value="kgmu">KGMU — King George's Medical University, Lucknow</option>
+      <option value="rml">RML — Ram Manohar Lohia Institute, Lucknow</option>
+      <option value="abvmu">ABVMU — Atal Bihari Vajpayee Medical University</option>
+    </select>
+    <div id="format-preview" style="display:none;background:#ebe9fd;border-radius:7px;padding:8px 12px;margin-top:6px;font-size:11px;color:#4a3fa8;line-height:1.7;margin-bottom:6px;"></div>
+    <label style="font-size:12px;font-weight:500;color:var(--ink);display:block;margin-bottom:4px;">Other university <span style="font-weight:400;color:var(--muted);">(if not listed above)</span></label>
+    <input class="modal-inp" id="new-doc-uni" placeholder="e.g. AIIMS, PGI Rohtak, ERA Medical">
+    <div class="modal-btns">
+      <button class="modal-cancel" onclick="closeNewDoc()">Cancel</button>
+      <button class="modal-ok" id="new-doc-ok" onclick="createDoc()">Create &amp; open editor</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ TOAST ════════ -->
+<div class="toast-wrap" id="toast-wrap"></div>
+
+<script>
+'use strict';
+// ── TOKEN ──────────────────────────────────────────
+const TK = 'dx_token';
+const token = () => localStorage.getItem(TK);
+if (!token()) { window.location.href = '/auth'; }
+
+// ── TOAST ──────────────────────────────────────────
+function toast(msg, type='info') {
+  const wrap = document.getElementById('toast-wrap');
+  const el   = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.textContent = msg;
+  wrap.appendChild(el);
+  setTimeout(() => el.remove(), 3500);
+}
+
+// ── API HELPER ─────────────────────────────────────
+async function api(method, path, body, isFormData) {
+  const headers = { 'Authorization': 'Bearer ' + token() };
+  if (!isFormData) headers['Content-Type'] = 'application/json';
+  const opts = { method, headers };
+  if (body) opts.body = isFormData ? body : JSON.stringify(body);
+  const res  = await fetch(path, opts);
+  if (res.status === 401) { localStorage.removeItem(TK); window.location.href='/auth'; throw new Error('Session expired'); }
+  return res;
+}
+const apiJSON = async (m, p, b) => { const r = await api(m, p, b); const d = await r.json(); if (!r.ok) throw new Error(d.error || 'Request failed'); return d; };
+
+// ── NAVIGATION ─────────────────────────────────────
+const PAGE_META = {
+  home:        ['Dashboard',         'Your documents and tools'],
+  citation:    ['Citation Manager',  'Fetch and format references in any style'],
+  plagiarism:  ['Plagiarism Check',  'AI similarity scan with rewrite'],
+  paraphrase:  ['Paraphrasing',      'Rewrite text in 5 modes'],
+  writing:     ['AI Writing Coach',  'Grammar, clarity, academic tone and more'],
+  pipeline:    ['SmartDoc Pipeline', 'One-click full document processing'],
+  studio:      ['SmartDoc Studio',   'Format, citations, endnotes, export'],
+  pdf:         ['PDF Lab',           'Merge, split, compress, convert and more'],
+  profile:     ['Profile & Account', 'Your account details and plan'],
+};
+
+function showPage(page) {
+  try {
+    document.querySelectorAll('.page').forEach(p => p.style.display = 'none');
+    document.querySelectorAll('.sb-btn').forEach(b => b.classList.remove('active'));
+    const pg  = document.getElementById('page-' + page);
+    const btn = document.getElementById('nav-' + page);
+    if (pg)  pg.style.display = 'flex';
+    if (btn) btn.classList.add('active');
+    const meta = PAGE_META[page] || ['DocXMate', ''];
+    document.getElementById('topbar-h').textContent = meta[0];
+    document.getElementById('topbar-s').textContent = meta[1];
+    if (page === 'profile') loadProfile();
+    if (page === 'citation') loadSavedCitations();
+    if (page === 'pdf') renderPdfTools();
+  } catch(e) { console.error('showPage error:', e); }
+}
+
+// Set initial page
+(function init() {
+  document.querySelectorAll('.page').forEach(p => p.style.display = 'none');
+  document.getElementById('page-home').style.display = 'flex';
+  loadUserInfo();
+  loadDocs();
+})();
+
+// ── USER INFO ──────────────────────────────────────
+async function loadUserInfo() {
+  try {
+    const d = await apiJSON('GET', '/api/auth/me');
+    const initials = (d.fullName||'?').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+    document.getElementById('sb-avatar').textContent = initials;
+    document.getElementById('sb-name').textContent   = d.fullName || d.email;
+    document.getElementById('sb-plan').textContent   = (d.plan||'free') + ' plan';
+    document.getElementById('sb-badge').textContent  = (d.plan||'free').charAt(0).toUpperCase() + (d.plan||'free').slice(1);
+    const lim = {free:20,pro:500,scholar:1000}[d.plan||'free'] || 20;
+    document.getElementById('stat-ai').textContent   = (d.aiRequestsToday||0) + '/' + lim;
+    document.getElementById('stat-streak').textContent = d.writingStreak || 0;
+    document.getElementById('streak-num').textContent  = (d.writingStreak||0) + ' days';
+    const today = new Date().getDay();
+    const todayIdx = today === 0 ? 6 : today - 1;
+    const streak = d.writingStreak || 0;
+    const days = ['M','T','W','T','F','S','S'];
+    document.getElementById('streak-days').innerHTML = days.map((dy, i) => {
+      const cls = i === todayIdx ? 'today' : (i < todayIdx && i >= todayIdx - streak) ? 'done' : 'empty';
+      return '<div class="sday ' + cls + '">' + dy + '</div>';
+    }).join('');
+  } catch(e) { console.warn('loadUserInfo:', e.message); }
+}
+
+// ── DOCUMENTS ──────────────────────────────────────
+async function loadDocs() {
+  try {
+    const d    = await apiJSON('GET', '/api/documents');
+    const docs = d.documents || [];
+    const COLS = ['#4a3fa8','#1a9470','#c47d10','#b03030','#185fa5'];
+    document.getElementById('stat-docs').textContent  = docs.length;
+    document.getElementById('stat-words').textContent = docs.reduce((s,d)=>s+(d.word_count||0),0).toLocaleString();
+    const grid = document.getElementById('docs-grid');
+    const newCard = grid.querySelector('.doc-new');
+    grid.innerHTML = '';
+    if (newCard) grid.appendChild(newCard);
+    docs.forEach((doc, i) => {
+      const col = COLS[i % COLS.length];
+      const pct = doc.progress_pct || 0;
+      const el  = document.createElement('div');
+      el.className = 'card doc-card';
+      el.innerHTML =
+        '<div class="doc-del" onclick="event.stopPropagation();delDoc(\'' + doc.id + '\')">&#128465;</div>' +
+        '<div class="doc-strip" style="background:' + col + '"></div>' +
+        '<div class="doc-title">' + (doc.title||'Untitled') + '</div>' +
+        '<div class="doc-meta">' + (doc.type||'Thesis') + ' &middot; ' + timeAgo(doc.updated_at) + '</div>' +
+        '<div class="doc-prog-wrap"><span>Progress</span><span>' + pct + '%</span></div>' +
+        '<div class="doc-prog-bg"><div class="doc-prog-fill" style="width:' + pct + '%;background:' + col + '"></div></div>' +
+        '<div class="doc-tags">' +
+          '<span class="tag" style="background:' + col + '22;color:' + col + '">In progress</span>' +
+          '<span class="tag" style="background:var(--surf);color:var(--muted)">' + (doc.word_count||0).toLocaleString() + ' words</span>' +
+        '</div>';
+      el.onclick = () => { window.location.href = '/editor?id=' + doc.id; };
+      grid.appendChild(el);
+    });
+    if (!docs.length) {
+      const empty = document.createElement('div');
+      empty.style.cssText = 'grid-column:1/-1;padding:24px;text-align:center;font-size:13px;color:var(--muted);';
+      empty.textContent = 'No documents yet. Click "+ New document" to start.';
+      grid.appendChild(empty);
+    }
+  } catch(e) { console.warn('loadDocs:', e.message); }
+}
+
+async function delDoc(id) {
+  if (!confirm('Delete this document? Cannot be undone.')) return;
+  try { await apiJSON('DELETE', '/api/documents/' + id); toast('Deleted', 'success'); loadDocs(); }
+  catch(e) { toast(e.message, 'error'); }
+}
+
+function timeAgo(iso) {
+  if (!iso) return '';
+  const diff = (Date.now() - new Date(iso).getTime()) / 1000;
+  if (diff < 60) return 'just now';
+  if (diff < 3600) return Math.floor(diff/60) + 'm ago';
+  if (diff < 86400) return Math.floor(diff/3600) + 'h ago';
+  return Math.floor(diff/86400) + 'd ago';
+}
+
+// ── NEW DOCUMENT MODAL ─────────────────────────────
+// University format profiles (client-side copy for instant preview)
+var UNI_FORMATS = {
+  'dnb':   {font:'Times New Roman 12pt', spacing:'1.5', margins:'1 inch all sides', citation:'Vancouver (superscript)', chapters:11},
+  'kgmu':  {font:'Times New Roman 12pt', spacing:'Double', margins:'Left 1.5 inch, others 1 inch', citation:'Vancouver (superscript)', chapters:14},
+  'rml':   {font:'Times New Roman 12pt', spacing:'Double', margins:'Left 1.5 inch, others 1 inch', citation:'Vancouver (superscript)', chapters:14},
+  'abvmu': {font:'Arial 12pt (titles 22pt Bold)', spacing:'Double', margins:'Left 1.5 inch, others 1 inch', citation:'Vancouver', chapters:17},
+};
+
+function updateFormatPreview(uniKey) {
+  var el = document.getElementById('format-preview');
+  if (!uniKey || !UNI_FORMATS[uniKey]) { el.style.display = 'none'; return; }
+  var f = UNI_FORMATS[uniKey];
+  el.innerHTML = '<b>Format applied:</b> ' + f.font + ' &nbsp;|&nbsp; ' + f.spacing + ' spacing &nbsp;|&nbsp; Margins: ' + f.margins + ' &nbsp;|&nbsp; Citations: ' + f.citation + ' &nbsp;|&nbsp; ' + f.chapters + ' chapters pre-loaded';
+  el.style.display = 'block';
+}
+
+function openNewDoc() {
+  const modal = document.getElementById('new-doc-modal');
+  modal.style.cssText = 'display:flex!important;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:999;align-items:center;justify-content:center;';
+  setTimeout(() => document.getElementById('new-doc-title').focus(), 100);
+}
+function closeNewDoc() {
+  document.getElementById('new-doc-modal').style.display = 'none';
+}
+document.getElementById('new-doc-modal').addEventListener('click', e => { if (e.target === e.currentTarget) closeNewDoc(); });
+
+async function createDoc() {
+  const title = document.getElementById('new-doc-title').value.trim();
+  if (!title) { document.getElementById('new-doc-title').focus(); return; }
+  const btn = document.getElementById('new-doc-ok');
+  btn.disabled = true; btn.textContent = 'Creating…';
+  try {
+    const uniKey = document.getElementById('new-doc-uni-key').value;
+    const uniName = document.getElementById('new-doc-uni').value.trim() || 
+                    (document.getElementById('new-doc-uni-key').selectedOptions[0].text !== '-- Select university (auto-applies format) --' ? 
+                     document.getElementById('new-doc-uni-key').selectedOptions[0].text : '');
+    const d = await apiJSON('POST', '/api/documents', {
+      title,
+      type: document.getElementById('new-doc-type').value,
+      university: uniName,
+      universityKey: uniKey,
+    });
+    closeNewDoc();
+    window.location.href = '/editor?id=' + d.document.id;
+  } catch(e) {
+    toast(e.message, 'error');
+    btn.disabled = false; btn.textContent = 'Create & open editor';
+  }
+}
+
+// ── SIGN OUT ───────────────────────────────────────
+function doSignOut() {
+  if (confirm('Sign out of DocXMate?')) { localStorage.removeItem(TK); window.location.href = '/auth'; }
+}
+
+// ── UTILITY ────────────────────────────────────────
+function cpText(id) {
+  const el = document.getElementById(id);
+  navigator.clipboard.writeText(el.textContent||el.innerText||'').then(() => toast('Copied!', 'success'));
+}
+function setMode(groupId, el, stateKey) {
+  document.querySelectorAll('#' + groupId + ' .mode-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+}
+function setFmt(groupId, el) {
+  document.querySelectorAll('#' + groupId + ' .fmt-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+}
+function busy(ldId, show) {
+  document.getElementById(ldId).style.display = show ? 'flex' : 'none';
+}
+
+// ── CITATION ───────────────────────────────────────
+let citeFmt = 'APA'; let bulkFmt = 'APA'; let lastCite = null; let bulkRefs = [];
+
+function setCiteSubTab(tab) {
+  document.querySelectorAll('.sub-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.sub-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('cst-' + tab).classList.add('active');
+  document.getElementById('csp-' + tab).classList.add('active');
+}
+function setCiteFmt(el, fmt) { setFmt('cite-fmt-row', el); citeFmt = fmt; }
+function setBulkFmt(el, fmt) { setFmt('bulk-fmt-row', el); bulkFmt = fmt; }
+function updateBulkCount() {
+  const lines = (document.getElementById('bulk-inp').value||'').split('\n').filter(l=>l.trim().length>5);
+  document.getElementById('bulk-count').textContent = '(' + lines.length + ' detected)';
+}
+
+async function fetchCite() {
+  const q = document.getElementById('cite-q').value.trim();
+  const t = document.getElementById('cite-t').value;
+  if (!q) { toast('Enter a DOI, PMID or title', 'error'); return; }
+  busy('cite-ld', true); document.getElementById('cite-res').style.display = 'none';
+  try {
+    const d = await apiJSON('POST', '/api/ai/citation', { query:q, type:t, format:citeFmt });
+    lastCite = d;
+    document.getElementById('cite-res-lbl').textContent = citeFmt + ' Citation';
+    document.getElementById('cite-res-text').innerHTML = d.citation || d.formattedCitation || q;
+    document.getElementById('cite-tags').innerHTML = (d.tags||[]).map(t => '<span class="tag" style="background:var(--al);color:var(--accent);margin:2px;">' + t + '</span>').join('');
+    document.getElementById('cite-res').style.display = 'block';
+  } catch(e) { toast(e.message, 'error'); }
+  busy('cite-ld', false);
+}
+
+async function saveCitation() {
+  if (!lastCite) return;
+  try {
+    await apiJSON('POST', '/api/citations', {
+      format: citeFmt, rawInput: document.getElementById('cite-q').value,
+      formattedCitation: document.getElementById('cite-res-text').textContent,
+      biblioEntry: lastCite.biblioEntry, shortTitle: lastCite.shortTitle
+    });
+    toast('Saved!', 'success'); loadSavedCitations();
+  } catch(e) { toast(e.message, 'error'); }
+}
+
+async function loadSavedCitations() {
+  try {
+    const d = await apiJSON('GET', '/api/citations');
+    const cits = d.citations || [];
+    document.getElementById('cite-saved-ct').textContent = cits.length;
+    document.getElementById('cite-saved-list').innerHTML = cits.length
+      ? cits.map(c => '<div class="ref-item"><b style="font-size:12px;">' + (c.short_title||'Citation') + '</b><span style="font-size:11px;color:var(--muted);margin-left:6px;">' + c.format + ' &middot; ' + timeAgo(c.created_at) + '</span></div>').join('')
+      : '<span style="font-size:12px;color:var(--muted);">No citations saved yet.</span>';
+  } catch(e) {}
+}
+
+async function runBulkFormat() {
+  const refs = document.getElementById('bulk-inp').value.trim();
+  if (!refs) { toast('Paste your references first', 'error'); return; }
+  busy('bulk-ld', true); document.getElementById('bulk-res').style.display = 'none';
+  try {
+    const d = await apiJSON('POST', '/api/ai/bulk-references', { references:refs, format:bulkFmt });
+    bulkRefs = d.formatted || [];
+    document.getElementById('bulk-res-title').textContent = bulkRefs.length + ' references in ' + bulkFmt;
+    document.getElementById('bulk-res-list').innerHTML = bulkRefs.map((r,i) =>
+      '<div style="padding:9px 0;border-bottom:0.5px solid var(--border);display:flex;gap:9px;">' +
+      '<span style="font-size:10px;font-weight:700;color:var(--accent);background:var(--al);padding:2px 7px;border-radius:20px;flex-shrink:0;height:fit-content;">' + (r.number||i+1) + '</span>' +
+      '<div style="flex:1;"><div style="font-size:13px;color:var(--ink);line-height:1.6;">' + (r.formatted||'') + '</div>' +
+      (r.warning ? '<div style="font-size:11px;color:var(--amber);margin-top:2px;">&#9888; ' + r.warning + '</div>' : '') +
+      '<div style="font-size:11px;color:var(--muted);margin-top:2px;font-style:italic;">' + (r.original||'').slice(0,100) + (r.original&&r.original.length>100?'...':'') + '</div></div>' +
+      '<button onclick="navigator.clipboard.writeText(bulkRefs[' + i + '].formatted||\'\')" style="border:0.5px solid var(--border);background:var(--card);border-radius:6px;padding:3px 8px;font-size:11px;cursor:pointer;flex-shrink:0;color:var(--muted);">Copy</button>' +
+      '</div>').join('');
+    document.getElementById('bulk-res').style.display = 'block';
+    toast(bulkRefs.length + ' references formatted!', 'success');
+  } catch(e) { toast(e.message, 'error'); }
+  busy('bulk-ld', false);
+}
+
+function copyBulkAll() {
+  const text = bulkRefs.map((r,i) => (i+1) + '. ' + (r.formatted||'')).join('\n\n');
+  navigator.clipboard.writeText(text).then(() => toast('All copied!', 'success'));
+}
+
+function downloadBulkRefs() {
+  const text = bulkRefs.map((r,i) => (i+1) + '. ' + (r.formatted||'')).join('\n\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], {type:'text/plain'}));
+  a.download = 'references_' + bulkFmt.toLowerCase() + '.txt'; a.click();
+}
+
+// ── PLAGIARISM ─────────────────────────────────────
+let pRwMode = 'Academic';
+function setPRMode(el, mode) { setMode('plag-rw-modes', el); pRwMode = mode; }
+
+async function runPlag() {
+  const text = document.getElementById('plag-text').value.trim();
+  if (!text) { toast('Enter some text first', 'error'); return; }
+  busy('plag-ld', true);
+  document.getElementById('plag-res').style.display = 'none';
+  document.getElementById('plag-rw-res').style.display = 'none';
+  try {
+    const d = await apiJSON('POST', '/api/ai/plagiarism', { text });
+    const score = d.score || 0;
+    const ring  = document.getElementById('plag-ring');
+    ring.className = 'score-ring' + (score>30?' danger':score>12?' warn':'');
+    document.getElementById('plag-pct').textContent    = score + '%';
+    document.getElementById('plag-verdict').textContent = d.verdict || '';
+    document.getElementById('plag-sub').textContent     = d.sub || '';
+    document.getElementById('plag-hl').innerHTML = (d.segments||[]).map(s => {
+      const t  = typeof s==='string'?s:(s.text||'');
+      const sv = typeof s==='string'?'none':(s.severity||'none');
+      const st = sv==='high'?'background:#fdeaea;color:#791f1f;border-radius:3px;padding:0 2px;':sv==='moderate'?'background:#fef3dc;color:#633806;border-radius:3px;padding:0 2px;':'';
+      return st?'<span style="'+st+'">'+t+'</span>':'<span>'+t+'</span>';
+    }).join('');
+    document.getElementById('plag-src').innerHTML = (d.sources||[]).map(s =>
+      '<div style="display:flex;justify-content:space-between;padding:3px 0;border-bottom:0.5px solid var(--border);font-size:11px;"><span style="color:var(--muted);">'+s.name+'</span><span style="font-weight:500;color:'+(s.pct>15?'var(--red)':s.pct>8?'var(--amber)':'var(--teal)')+';">'+s.pct+'%</span></div>').join('');
+    document.getElementById('plag-res').style.display = 'block';
+  } catch(e) { toast(e.message, 'error'); }
+  busy('plag-ld', false);
+}
+
+async function runPlagRw() {
+  const text = document.getElementById('plag-text').value.trim();
+  if (!text) return;
+  busy('plag-rw-ld', true); document.getElementById('plag-rw-res').style.display = 'none';
+  try {
+    const d = await apiJSON('POST', '/api/ai/plagiarism-rewrite', { text, mode:pRwMode });
+    // Render rewritten text with superscript citations
+    var rwText = (d.rewritten || '');
+    // Convert [1] [2] to superscripts
+    rwText = rwText.replace(/\[(\d[\d,\-]*)\]/g, function(m, n) {
+      return '<sup style="display:inline-flex;align-items:center;justify-content:center;min-width:14px;height:14px;background:var(--accent);color:#fff;border-radius:50%;font-size:8px;font-weight:700;margin:0 1px;padding:0 2px;vertical-align:super;">' + n + '</sup>';
+    });
+    // Preserve unicode superscripts visually
+    rwText = rwText.replace(/([\u00B9\u00B2\u00B3\u2074-\u2079]+)/g, '<sup style="color:var(--accent);font-weight:700;">$1</sup>');
+    document.getElementById('plag-rw-out').innerHTML = rwText;
+    const cites = d.citationsFound || [];
+    document.getElementById('plag-cites-kept').innerHTML = cites.length
+      ? 'Citations preserved: ' + cites.map(c=>'<span style="background:var(--tl);color:#085041;padding:1px 5px;border-radius:4px;font-size:10px;margin:0 2px;">'+c+'</span>').join('')
+      : 'No inline citations detected.';
+    document.getElementById('plag-rw-res').style.display = 'block';
+  } catch(e) { toast(e.message, 'error'); }
+  busy('plag-rw-ld', false);
+}
+
+// ── PARAPHRASE ─────────────────────────────────────
+let paraMode = 'Academic';
+function setParaMode(el, mode) { setMode('para-modes', el); paraMode = mode; }
+
+async function runPara() {
+  const text = document.getElementById('para-inp').value.trim();
+  if (!text) { toast('Enter some text first', 'error'); return; }
+  busy('para-ld', true); document.getElementById('para-out').textContent = 'Rewriting…';
+  try {
+    const d = await apiJSON('POST', '/api/ai/paraphrase', { text, mode:paraMode });
+    document.getElementById('para-out').textContent = d.rewritten || '';
+    document.getElementById('para-stats').textContent = 'Mode: ' + paraMode + ' · Original: ' + (d.originalWordCount||0) + 'w · New: ' + (d.newWordCount||0) + 'w';
+  } catch(e) { document.getElementById('para-out').textContent = 'Error: ' + e.message; toast(e.message, 'error'); }
+  busy('para-ld', false);
+}
+
+// ── AI WRITING ─────────────────────────────────────
+let wMode = 'grammar';
+function setWMode(el, mode) { setMode('writing-modes', el); wMode = mode; }
+
+async function runWriting() {
+  const text = document.getElementById('writing-text').value.trim();
+  if (!text) { toast('Enter some text first', 'error'); return; }
+  busy('writing-ld', true); document.getElementById('writing-res').style.display = 'none';
+  try {
+    const d = await apiJSON('POST', '/api/ai/writing', { text, mode:wMode });
+    const COLS = {Grammar:'var(--accent)',Clarity:'#185fa5',Tone:'#854f0b',Suggestion:'var(--accent)',Good:'var(--teal)',Warning:'var(--red)'};
+    document.getElementById('writing-sugs').innerHTML = (d.suggestions||[]).map(s =>
+      '<div class="sg" style="border-left-color:' + (COLS[s.type]||'var(--accent)') + ';">' +
+      '<div class="sg-type" style="color:' + (COLS[s.type]||'var(--accent)') + ';">' + s.type + '</div>' +
+      '<div class="sg-issue">' + s.issue + '</div>' +
+      (s.fix ? '<div class="sg-fix">&rarr; ' + s.fix + '</div>' : '') + '</div>').join('')
+      || '<div style="font-size:12px;color:var(--muted);">No issues found — looks great!</div>';
+    document.getElementById('writing-res').style.display = 'block';
+  } catch(e) { toast(e.message, 'error'); }
+  busy('writing-ld', false);
+}
+
+// ── PIPELINE ───────────────────────────────────────
+async function runPipeline() {
+  const text = document.getElementById('pipe-text').value.trim();
+  const uni  = document.getElementById('pipe-uni').value;
+  if (!text) { toast('Paste your document text first', 'error'); return; }
+  busy('pipe-ld', true); document.getElementById('pipe-res').style.display = 'none';
+  try {
+    const d = await apiJSON('POST', '/api/ai/pipeline', { text, steps:['format','plag','rewrite','cite','grammar'], university:uni });
+    const readCol = d.readinessScore>=80?'var(--teal)':d.readinessScore>=60?'var(--amber)':'var(--red)';
+    const plagCol = d.plagScore<=10?'var(--teal)':d.plagScore<=25?'var(--amber)':'var(--red)';
+    document.getElementById('pipe-metrics').innerHTML = [
+      [d.wordCount||0,'Words','var(--ink)'],[d.plagScore+'%','Plagiarism',plagCol],
+      [d.grammarIssues||0,'Issues fixed','var(--teal)'],[d.readinessScore+'%','Readiness',readCol]
+    ].map(([v,l,c])=>'<div style="background:var(--surf);border-radius:8px;padding:9px;text-align:center;"><div style="font-size:19px;font-weight:500;color:'+c+';">'+v+'</div><div style="font-size:10px;color:var(--muted);text-transform:uppercase;">'+l+'</div></div>').join('');
+    document.getElementById('pipe-changes').innerHTML = (d.changes||[]).map(c=>'<div style="display:flex;gap:6px;"><span style="color:var(--teal);">&#10003;</span>'+c+'</div>').join('');
+    document.getElementById('pipe-rewritten').textContent = d.rewrittenText || '';
+    document.getElementById('pipe-res').style.display = 'block';
+  } catch(e) { toast(e.message, 'error'); }
+  busy('pipe-ld', false);
+}
+
+// ── SMARTDOC STUDIO ────────────────────────────────
+async function runStudio() {
+  const text = document.getElementById('studio-text').value.trim();
+  if (!text) { toast('Paste your manuscript text first', 'error'); return; }
+  busy('studio-ld', true); document.getElementById('studio-res').style.display = 'none';
+  try {
+    const r = await api('POST', '/api/ai/studio', {
+      text, refs:document.getElementById('studio-refs').value.trim(),
+      font:document.getElementById('studio-font').value,
+      size:document.getElementById('studio-size').value,
+      refStyle:document.getElementById('studio-ref').value,
+      citeFormat:document.getElementById('studio-cite').value,
+    });
+    if (!r.ok) { const e = await r.json(); throw new Error(e.error||'Studio error'); }
+    const d = await r.json();
+    const s = d.stats || {};
+    document.getElementById('studio-metrics').innerHTML = [
+      [s.wordCount||0,'Words'],[s.citationsFound||0,'Citations'],[s.referencesMatched||0,'Matched']
+    ].map(([v,l])=>'<div style="background:var(--surf);border-radius:8px;padding:8px 12px;text-align:center;"><div style="font-size:18px;font-weight:500;color:var(--accent);">'+v+'</div><div style="font-size:10px;color:var(--muted);text-transform:uppercase;">'+l+'</div></div>').join('');
+    document.getElementById('studio-out').textContent = d.formattedText || '';
+    document.getElementById('studio-endnotes').textContent = (d.endnotes||[]).map(e=>e.number+'. '+e.citation).join('\n');
+    document.getElementById('studio-res').style.display = 'block';
+    toast('Manuscript processed!', 'success');
+  } catch(e) { toast(e.message, 'error'); }
+  busy('studio-ld', false);
+}
+
+function clearStudio() {
+  document.getElementById('studio-text').value = '';
+  document.getElementById('studio-refs').value = '';
+  document.getElementById('studio-res').style.display = 'none';
+}
+
+function downloadStudio() {
+  const text = document.getElementById('studio-out').textContent;
+  const ends = document.getElementById('studio-endnotes').textContent;
+  const full = text + '\n\n--- REFERENCES ---\n' + ends;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([full], {type:'text/plain'}));
+  a.download = 'formatted_manuscript.txt'; a.click();
+  toast('Downloaded!', 'success');
+}
+
+// ── PDF LAB ────────────────────────────────────────
+const PDF_TOOLS = [
+  { id:'merge',            icon:'&#128195;', name:'Merge PDFs',        desc:'Combine multiple PDFs into one',         multi:true  },
+  { id:'split',            icon:'&#9986;',   name:'Split PDF',          desc:'Extract pages or split into parts',      multi:false },
+  { id:'compress',         icon:'&#128228;', name:'Compress PDF',       desc:'Reduce file size',                       multi:false },
+  { id:'rotate',           icon:'&#8635;',   name:'Rotate pages',       desc:'Rotate all or specific pages',           multi:false },
+  { id:'repair',           icon:'&#128295;', name:'Repair PDF',         desc:'Recover pages from damaged PDFs',        multi:false },
+  { id:'pdf-to-word',      icon:'&#128196;', name:'PDF → Word',    desc:'Convert PDF to editable DOCX',           multi:false },
+  { id:'word-to-pdf',      icon:'&#128209;', name:'Word → PDF',    desc:'Convert DOCX to PDF',                    multi:false },
+  { id:'pdf-to-images',    icon:'&#128444;', name:'PDF → Images',  desc:'Export pages as JPG images (ZIP)',        multi:false },
+  { id:'extract-text',     icon:'&#128203;', name:'Extract text',       desc:'Get all text from a PDF',                multi:false },
+  { id:'ocr',              icon:'&#128269;', name:'OCR scan',           desc:'Read text from scanned PDFs',            multi:false },
+  { id:'add-page-numbers', icon:'#',         name:'Page numbers',       desc:'Add page numbers to every page',         multi:false },
+  { id:'add-header-footer',icon:'&#9776;',   name:'Header / Footer',    desc:'Add custom header and footer text',      multi:false },
+  { id:'watermark',        icon:'&#128167;', name:'Watermark',          desc:'Add diagonal text watermark',            multi:false },
+  { id:'protect',          icon:'&#128274;', name:'Protect PDF',        desc:'Add a password to restrict access',      multi:false },
+  { id:'unlock',           icon:'&#128275;', name:'Unlock PDF',         desc:'Remove password protection',             multi:false },
+  { id:'ai-summarise',     icon:'&#9733;',   name:'AI Summarise',       desc:'AI-powered summary in 3 styles',         multi:false },
+  { id:'ai-translate',     icon:'&#127758;', name:'AI Translate',       desc:'Translate PDF to Hindi, French and more',multi:false },
+];
+
+let pdfActiveTool = null;
+let pdfFiles = [];
+
+function renderPdfTools() {
+  const grid = document.getElementById('pdf-tool-grid');
+  grid.innerHTML = PDF_TOOLS.map(t =>
+    '<div class="pdf-tool-card" id="ptc-' + t.id + '" onclick="activatePdfTool(\'' + t.id + '\')">' +
+    '<div class="pdf-tool-icon">' + t.icon + '</div>' +
+    '<div class="pdf-tool-name">' + t.name + '</div>' +
+    '<div class="pdf-tool-desc">' + t.desc + '</div>' +
+    '</div>').join('');
+  document.getElementById('pdf-active').style.display = 'none';
+}
+
+function activatePdfTool(id) {
+  pdfActiveTool = id;
+  pdfFiles = [];
+  document.querySelectorAll('.pdf-tool-card').forEach(c => c.classList.remove('selected'));
+  const card = document.getElementById('ptc-' + id);
+  if (card) card.classList.add('selected');
+  const tool  = PDF_TOOLS.find(t => t.id === id);
+  const multi = tool ? tool.multi : false;
+  const name  = tool ? tool.name : id;
+  const activeEl = document.getElementById('pdf-active');
+  activeEl.style.display = 'block';
+  activeEl.innerHTML = buildPdfUI(id, name, multi);
+  // Wire up drag and drop
+  const zone = document.getElementById('pdf-drop-' + id);
+  if (zone) {
+    zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-over'); });
+    zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+    zone.addEventListener('drop', e => { e.preventDefault(); zone.classList.remove('drag-over'); addPdfFiles(Array.from(e.dataTransfer.files), id); });
+    zone.addEventListener('click', () => document.getElementById('pdf-file-input-' + id).click());
+  }
+  const fileInput = document.getElementById('pdf-file-input-' + id);
+  if (fileInput) fileInput.addEventListener('change', e => addPdfFiles(Array.from(e.target.files), id));
+}
+
+function buildPdfUI(id, name, multi) {
+  const accept = id === 'word-to-pdf' ? '.docx,.doc' : '.pdf';
+  let options = '';
+  if (id === 'repair') {
+    options = '<p style="font-size:13px;color:var(--muted);">Upload the damaged PDF. DocXMate will recover all readable pages.</p>';
+  } else if (id === 'pdf-to-images') {
+    options = '<div class="fp-grid2"><div class="field"><label class="fp-label">Pages</label><input class="fp-input" id="pdf-img-pages" value="all" placeholder="all or 1,3,5-7"></div><div class="field"><label class="fp-label">Quality (DPI)</label><select class="fp-input" id="pdf-img-dpi"><option value="100">100 DPI</option><option value="150" selected>150 DPI</option><option value="200">200 DPI</option></select></div></div>';
+  } else if (id === 'ocr') {
+    options = '<p style="font-size:13px;color:var(--muted);">Upload a scanned PDF. Text will be extracted automatically.</p>';
+  } else if (id === 'add-header-footer') {
+    options = '<div class="fp-grid2"><div class="field"><label class="fp-label">Header text</label><input class="fp-input" id="pdf-hdr" placeholder="e.g. CONFIDENTIAL | AIIMS 2024"></div><div class="field"><label class="fp-label">Footer text</label><input class="fp-input" id="pdf-ftr" placeholder="e.g. Page {n}"></div></div>';
+  } else if (id === 'ai-translate') {
+    options = '<div class="field"><label class="fp-label">Translate to</label><select class="fp-input" id="pdf-trans-lang"><option>Hindi</option><option>English</option><option>Urdu</option><option>Tamil</option><option>Telugu</option><option>Bengali</option><option>French</option><option>German</option><option>Spanish</option><option>Arabic</option></select></div>';
+  } else if (id === 'split') {
+    options = '<div class="field"><label class="label">Split mode</label><select class="inp" id="pdf-split-mode"><option value="all">Every page separately</option><option value="every">Every N pages</option><option value="range">Custom ranges (e.g. 1-3,5,7-9)</option></select></div>' +
+              '<div class="field" id="pdf-split-extra" style="display:none;"><label class="label" id="pdf-split-extra-lbl">Value</label><input class="inp" id="pdf-split-val" placeholder="e.g. 2 or 1-3,5"></div>';
+  } else if (id === 'compress') {
+    options = '<div class="field"><label class="label">Compression level</label><select class="inp" id="pdf-compress-level"><option value="low">Low — best quality</option><option value="medium" selected>Medium — balanced</option><option value="high">High — smallest file</option></select></div>';
+  } else if (id === 'add-page-numbers') {
+    options = '<div class="fp-grid2"><div class="field"><label class="label">Position</label><select class="inp" id="pdf-pn-pos"><option value="bottom-center">Bottom center</option><option value="bottom-right">Bottom right</option><option value="top-center">Top center</option></select></div><div class="field"><label class="label">Format</label><input class="inp" id="pdf-pn-fmt" value="Page {n} of {total}"></div></div>';
+  } else if (id === 'watermark') {
+    options = '<div class="fp-grid2"><div class="field"><label class="label">Watermark text</label><input class="inp" id="pdf-wm-text" value="CONFIDENTIAL"></div><div class="field"><label class="label">Colour</label><select class="inp" id="pdf-wm-col"><option value="grey">Grey</option><option value="lightgrey">Light grey</option><option value="red">Red</option><option value="blue">Blue</option></select></div><div class="field"><label class="label">Opacity (0–1)</label><input class="inp" id="pdf-wm-op" type="number" min="0.1" max="1" step="0.1" value="0.3"></div></div>';
+  } else if (id === 'rotate') {
+    options = '<div class="fp-grid2"><div class="field"><label class="label">Angle</label><select class="inp" id="pdf-rot-angle"><option value="90">90° clockwise</option><option value="180">180°</option><option value="270">270° (90° counter)</option></select></div><div class="field"><label class="label">Pages</label><input class="inp" id="pdf-rot-pages" value="all" placeholder="all or 1,3,5-7"></div></div>';
+  } else if (id === 'protect') {
+    options = '<div class="field"><label class="label">Password</label><input class="inp" id="pdf-pw" type="password" placeholder="Enter password to apply"></div>';
+  } else if (id === 'unlock') {
+    options = '<div class="field"><label class="label">Current password</label><input class="inp" id="pdf-unlock-pw" type="password" placeholder="Enter current password"></div>';
+  } else if (id === 'ai-summarise') {
+    options = '<div class="field"><label class="label">Summary style</label><select class="inp" id="pdf-ai-style"><option value="academic">Academic (structured)</option><option value="bullet">Bullet points</option><option value="brief">Brief (150 words)</option></select></div>';
+  }
+
+  return '<div class="pdf-active-area" style="margin-top:12px;">' +
+    '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">' +
+    '<div style="font-size:14px;font-weight:500;color:var(--ink);">' + name + '</div>' +
+    '<button onclick="document.getElementById(\'pdf-active\').style.display=\'none\';document.querySelectorAll(\'.pdf-tool-card\').forEach(c=>c.classList.remove(\'selected\'))" style="border:none;background:none;cursor:pointer;font-size:18px;color:var(--muted);">&#215;</button>' +
+    '</div>' +
+    '<div class="pdf-drop-zone" id="pdf-drop-' + id + '">' +
+    '<div class="pdf-drop-icon">&#128196;</div>' +
+    '<div class="pdf-drop-text">Click to select ' + (multi?'files':'a file') + ' or drag &amp; drop</div>' +
+    '<div class="pdf-drop-sub">' + (multi?'Multiple PDFs supported':'PDF files only' + (accept!=='.pdf'?' or DOCX':'')) + '</div>' +
+    '<input type="file" id="pdf-file-input-' + id + '" accept="' + accept + '"' + (multi?' multiple':'') + ' style="display:none">' +
+    '</div>' +
+    '<div class="pdf-file-list" id="pdf-files-' + id + '"></div>' +
+    options +
+    '<div class="loading" id="pdf-proc-ld" style="margin-top:10px;"><span class="spinner"></span>Processing…</div>' +
+    '<div style="margin-top:12px;display:flex;gap:8px;">' +
+    '<button class="fp-btn pr" onclick="runPdfTool(\'' + id + '\')" id="pdf-run-btn">Process &amp; download</button>' +
+    '<button class="fp-btn ol" onclick="pdfFiles=[];document.getElementById(\'pdf-files-' + id + '\').innerHTML=\'\'">Clear files</button>' +
+    '</div>' +
+    '<div id="pdf-tool-result" style="display:none;margin-top:12px;"></div>' +
+    '</div>';
+}
+
+function addPdfFiles(files, toolId) {
+  const tool = PDF_TOOLS.find(t => t.id === toolId);
+  if (!tool.multi) pdfFiles = [files[0]];
+  else pdfFiles.push(...files);
+  renderPdfFileList(toolId);
+}
+
+function renderPdfFileList(toolId) {
+  const list = document.getElementById('pdf-files-' + toolId);
+  if (!list) return;
+  list.innerHTML = pdfFiles.map((f,i) =>
+    '<div class="pdf-file-item">' +
+    '<span class="pdf-file-name">&#128196; ' + f.name + '</span>' +
+    '<span class="pdf-file-size">' + (f.size/1024).toFixed(1) + ' KB</span>' +
+    '<span class="pdf-file-del" onclick="pdfFiles.splice(' + i + ',1);renderPdfFileList(\'' + toolId + '\')">&#215;</span>' +
+    '</div>').join('');
+}
+
+async function runPdfTool(id) {
+  if (!pdfFiles.length) { toast('Please select a file first', 'error'); return; }
+  const btn = document.getElementById('pdf-run-btn');
+  btn.disabled = true; btn.textContent = 'Processing…';
+  document.getElementById('pdf-proc-ld').style.display = 'flex';
+  document.getElementById('pdf-tool-result').style.display = 'none';
+
+  try {
+    const fd = new FormData();
+    if (id === 'merge') {
+      pdfFiles.forEach(f => fd.append('files', f));
+    } else {
+      fd.append('file', pdfFiles[0]);
+    }
+    // Add options
+    if (id === 'repair') {
+    options = '<p style="font-size:13px;color:var(--muted);">Upload the damaged PDF. DocXMate will recover all readable pages.</p>';
+  } else if (id === 'pdf-to-images') {
+    options = '<div class="fp-grid2"><div class="field"><label class="fp-label">Pages</label><input class="fp-input" id="pdf-img-pages" value="all" placeholder="all or 1,3,5-7"></div><div class="field"><label class="fp-label">Quality (DPI)</label><select class="fp-input" id="pdf-img-dpi"><option value="100">100 DPI</option><option value="150" selected>150 DPI</option><option value="200">200 DPI</option></select></div></div>';
+  } else if (id === 'ocr') {
+    options = '<p style="font-size:13px;color:var(--muted);">Upload a scanned PDF. Text will be extracted automatically.</p>';
+  } else if (id === 'add-header-footer') {
+    options = '<div class="fp-grid2"><div class="field"><label class="fp-label">Header text</label><input class="fp-input" id="pdf-hdr" placeholder="e.g. CONFIDENTIAL | AIIMS 2024"></div><div class="field"><label class="fp-label">Footer text</label><input class="fp-input" id="pdf-ftr" placeholder="e.g. Page {n}"></div></div>';
+  } else if (id === 'ai-translate') {
+    options = '<div class="field"><label class="fp-label">Translate to</label><select class="fp-input" id="pdf-trans-lang"><option>Hindi</option><option>English</option><option>Urdu</option><option>Tamil</option><option>Telugu</option><option>Bengali</option><option>French</option><option>German</option><option>Spanish</option><option>Arabic</option></select></div>';
+  } else if (id === 'split') {
+      const mode = document.getElementById('pdf-split-mode').value;
+      fd.append('mode', mode);
+      if (mode === 'range') fd.append('ranges', document.getElementById('pdf-split-val').value);
+      if (mode === 'every') fd.append('every', document.getElementById('pdf-split-val').value||'1');
+    }
+    if (id === 'compress')         fd.append('level', document.getElementById('pdf-compress-level').value);
+    if (id === 'add-page-numbers') { fd.append('position', document.getElementById('pdf-pn-pos').value); fd.append('format', document.getElementById('pdf-pn-fmt').value); }
+    if (id === 'watermark')        { fd.append('text', document.getElementById('pdf-wm-text').value); fd.append('color', document.getElementById('pdf-wm-col').value); fd.append('opacity', document.getElementById('pdf-wm-op').value); }
+    if (id === 'rotate')           { fd.append('angle', document.getElementById('pdf-rot-angle').value); fd.append('pages', document.getElementById('pdf-rot-pages').value); }
+    if (id === 'protect')          fd.append('password', document.getElementById('pdf-pw').value);
+    if (id === 'unlock')           fd.append('password', document.getElementById('pdf-unlock-pw').value);
+    if (id === 'ai-summarise')     fd.append('style', document.getElementById('pdf-ai-style').value);
+    if (id === 'pdf-to-images')    { fd.append('pages', document.getElementById('pdf-img-pages').value||'all'); fd.append('dpi', document.getElementById('pdf-img-dpi').value||'150'); }
+    if (id === 'add-header-footer'){ fd.append('header', document.getElementById('pdf-hdr').value||''); fd.append('footer', document.getElementById('pdf-ftr').value||''); }
+    if (id === 'ai-translate')     fd.append('language', document.getElementById('pdf-trans-lang').value||'Hindi');
+
+    const res = await fetch('/api/pdf/' + id, {
+      method: 'POST',
+      headers: { 'Authorization': 'Bearer ' + token() },
+      body: fd
+    });
+
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({error:'Processing failed'}));
+      throw new Error(err.error || 'Processing failed');
+    }
+
+    const ct = res.headers.get('Content-Type') || '';
+
+    if (id === 'extract-text' || id === 'ai-summarise' || id === 'ai-translate' || id === 'ocr') {
+      // JSON response — show inline
+      const data = await res.json();
+      const resultEl = document.getElementById('pdf-tool-result');
+      if (id === 'extract-text') {
+        resultEl.innerHTML = '<div class="pdf-result-box"><div style="font-size:12px;color:var(--muted);margin-bottom:6px;">Pages: <b>' + data.pages + '</b> · Words: <b>' + data.wordCount + '</b></div><textarea class="inp" style="min-height:200px;font-size:12px;" readonly>' + data.fullText + '</textarea></div>';
+      } else {
+        resultEl.innerHTML = '<div class="pdf-result-box"><div style="font-size:12px;color:var(--muted);margin-bottom:8px;">Pages: <b>' + data.pages + '</b> · Words: <b>' + data.wordCount + '</b> · Style: <b>' + data.style + '</b></div><div style="font-size:13px;line-height:1.75;white-space:pre-wrap;">' + data.summary + '</div></div>';
+      }
+      resultEl.style.display = 'block';
+      toast('Done!', 'success');
+    } else {
+      // File download
+      const blob  = await res.blob();
+      const url   = URL.createObjectURL(blob);
+      const fname = id === 'merge' ? 'merged.pdf' : id === 'split' ? 'split_pages.zip' :
+                    id === 'compress' ? 'compressed.pdf' : id === 'pdf-to-word' ? 'converted.docx' :
+                    id === 'word-to-pdf' ? 'converted.pdf' : id + '_output.' + (ct.includes('zip')?'zip':'pdf');
+      const a = document.createElement('a');
+      a.href = url; a.download = fname; a.click();
+      URL.revokeObjectURL(url);
+      toast('Downloaded: ' + fname, 'success');
+    }
+  } catch(e) {
+    toast(e.message, 'error');
+    console.error('PDF tool error:', e);
+  }
+
+  btn.disabled = false; btn.textContent = 'Process & download';
+  document.getElementById('pdf-proc-ld').style.display = 'none';
+}
+
+// Split mode switcher
+document.addEventListener('change', function(e) {
+  if (e.target && e.target.id === 'pdf-split-mode') {
+    const extra = document.getElementById('pdf-split-extra');
+    const lbl   = document.getElementById('pdf-split-extra-lbl');
+    if (!extra) return;
+    if (e.target.value === 'all') { extra.style.display = 'none'; }
+    else if (e.target.value === 'every') { extra.style.display = 'block'; lbl.textContent = 'Every N pages'; document.getElementById('pdf-split-val').placeholder = 'e.g. 2'; }
+    else { extra.style.display = 'block'; lbl.textContent = 'Page ranges'; document.getElementById('pdf-split-val').placeholder = 'e.g. 1-3,5,7-9'; }
+  }
+});
+
+// ── PROFILE ────────────────────────────────────────
+async function loadProfile() {
+  try {
+    const d = await apiJSON('GET', '/api/auth/me');
+    document.getElementById('prof-name').textContent  = d.fullName || '—';
+    document.getElementById('prof-email').textContent = d.email || '—';
+    document.getElementById('prof-uni').textContent   = d.university || 'Not set';
+    document.getElementById('prof-plan').textContent  = (d.plan||'free').toUpperCase();
+    const lim = {free:20,pro:500,scholar:1000}[d.plan||'free'] || 20;
+    document.getElementById('prof-ai').textContent    = (d.aiRequestsToday||0) + ' of ' + lim + ' today';
+  } catch(e) {}
+}
+</script>
+</body>
+</html>

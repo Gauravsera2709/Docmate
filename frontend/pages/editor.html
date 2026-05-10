@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>SmartDoc Editor — DocXMate</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%234a3fa8'/><text x='5' y='23' font-family='sans-serif' font-weight='700' font-size='14' fill='white'>DX</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="/assets/api.js?v=3"></script>
+<style>
+:root{--ink:#0f0e0c;--paper:#faf9f6;--accent:#4a3fa8;--al:#ebe9fd;--teal:#1a9470;--tl:#e0f4ed;--amber:#c47d10;--aml:#fef3dc;--red:#b03030;--rl:#fdeaea;--muted:#6b6860;--b:rgba(15,14,12,0.09);--bs:rgba(15,14,12,0.16);--card:#fff;--surf:#f5f4f1;--sans:'DM Sans',sans-serif;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--sans);background:var(--paper);color:var(--ink);height:100vh;display:flex;flex-direction:column;overflow:hidden;}
+/* TOPBAR */
+.topbar{background:var(--card);border-bottom:0.5px solid var(--b);padding:0 12px;display:flex;align-items:center;gap:6px;flex-shrink:0;height:46px;}
+.tb-logo{display:flex;align-items:center;gap:6px;text-decoration:none;flex-shrink:0;}
+.tb-lm{width:24px;height:24px;background:var(--accent);border-radius:6px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:10px;font-weight:700;}
+.tb-ln{font-size:13px;font-weight:600;color:var(--ink);}
+.tb-sep{width:0.5px;height:16px;background:var(--bs);}
+.tb-title{flex:1;border:none;background:transparent;font-size:13px;font-weight:500;color:var(--ink);outline:none;text-align:center;}
+.save-pill{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--muted);background:var(--surf);padding:3px 8px;border-radius:20px;white-space:nowrap;}
+.save-dot{width:5px;height:5px;border-radius:50%;background:var(--teal);}
+.save-dot.dirty{background:var(--amber);}
+.tb-btn{padding:5px 11px;border-radius:6px;font-size:12px;font-weight:500;cursor:pointer;border:0.5px solid var(--bs);background:var(--card);color:var(--ink);white-space:nowrap;}
+.tb-btn:hover{background:var(--surf);}
+.tb-btn.acc{background:var(--accent);color:#fff;border-color:var(--accent);}
+/* TABBAR */
+.tabbar{background:var(--card);border-bottom:1px solid var(--b);padding:0 12px;display:flex;flex-shrink:0;}
+.tab{padding:9px 14px;font-size:13px;font-weight:500;cursor:pointer;border-bottom:2px solid transparent;color:var(--muted);transition:all .1s;white-space:nowrap;}
+.tab:hover{color:var(--ink);}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent);}
+/* LAYOUT */
+.layout{display:flex;flex:1;overflow:hidden;}
+/* SIDEBAR */
+.chsb{width:175px;flex-shrink:0;background:var(--card);border-right:0.5px solid var(--b);display:flex;flex-direction:column;}
+.chsb-hd{padding:7px 10px 4px;border-bottom:0.5px solid var(--b);}
+.chsb-lbl{font-size:9px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;}
+.ch-list{flex:1;overflow-y:auto;padding:4px;}
+.chi{display:flex;align-items:center;gap:5px;padding:5px 7px;border-radius:5px;cursor:pointer;font-size:11px;color:var(--muted);margin-bottom:1px;transition:all .1s;}
+.chi:hover{background:var(--surf);color:var(--ink);}
+.chi.active{background:var(--al);color:var(--accent);font-weight:600;}
+.chi-dot{width:6px;height:6px;border-radius:50%;border:1.5px solid currentColor;flex-shrink:0;}
+.chi.active .chi-dot{background:var(--accent);}
+.chi-wc{font-size:9px;margin-left:auto;opacity:.7;}
+.chsb-stats{padding:6px 10px;border-top:0.5px solid var(--b);}
+.stat-row{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);padding:1px 0;}
+.stat-row b{color:var(--ink);font-weight:500;}
+.prog-bar{height:2px;background:var(--surf);border-radius:1px;margin:4px 0 3px;}
+.prog-fill{height:100%;background:var(--accent);border-radius:1px;transition:width .4s;}
+/* PANELS */
+.panel{display:none;flex:1;overflow:hidden;}
+.panel.active{display:flex;}
+/* EDITOR PANEL */
+.ed-col{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0;}
+.fmt-bar{background:var(--card);border-bottom:0.5px solid var(--b);padding:3px 10px;display:flex;align-items:center;gap:2px;flex-shrink:0;flex-wrap:wrap;}
+.fb{padding:3px 6px;border:none;background:none;border-radius:4px;font-size:12px;color:var(--muted);cursor:pointer;font-family:var(--sans);}
+.fb:hover{background:var(--al);color:var(--accent);}
+.fbsep{width:0.5px;height:13px;background:var(--bs);margin:0 2px;}
+.fbsel{padding:3px 6px;border:0.5px solid var(--bs);border-radius:4px;font-size:12px;background:var(--card);color:var(--ink);cursor:pointer;}
+.ai-bar{background:var(--al);border-bottom:0.5px solid rgba(74,63,168,.12);padding:4px 10px;display:flex;align-items:center;gap:4px;overflow-x:auto;flex-shrink:0;scrollbar-width:none;}
+.ai-bar::-webkit-scrollbar{display:none;}
+.ai-lbl{font-size:11px;font-weight:700;color:var(--accent);white-space:nowrap;display:flex;align-items:center;gap:3px;flex-shrink:0;}
+.ai-btn{padding:3px 10px;border:0.5px solid rgba(74,63,168,.3);border-radius:20px;font-size:11px;color:var(--accent);background:#fff;cursor:pointer;white-space:nowrap;font-family:var(--sans);flex-shrink:0;}
+.ai-btn:hover{background:var(--accent);color:#fff;}
+.ai-btn:disabled{opacity:.4;cursor:not-allowed;}
+.ed-scroll{flex:1;overflow-y:auto;padding:28px 44px;}
+.ed-body{max-width:660px;margin:0 auto;}
+.ch-h{font-size:15px;font-weight:600;border-bottom:0.5px solid var(--b);padding-bottom:5px;margin:24px 0 7px;}
+.ch-h:first-child{margin-top:0;}
+.editable{min-height:80px;padding:5px 0 18px;font-size:14px;line-height:1.9;outline:none;caret-color:var(--accent);}
+.editable[data-ph]:empty::before{content:attr(data-ph);color:#ccc;pointer-events:none;font-style:italic;}
+.status-bar{background:var(--card);border-top:0.5px solid var(--b);padding:4px 12px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;font-size:11px;color:var(--muted);}
+.ai-st{display:flex;align-items:center;gap:4px;}
+.ai-st-dot{width:5px;height:5px;border-radius:50%;background:var(--teal);}
+.ai-st-dot.busy{background:var(--amber);}
+/* AI PANEL */
+.aip{width:200px;flex-shrink:0;background:var(--card);border-left:0.5px solid var(--b);display:flex;flex-direction:column;}
+.aip-hd{padding:8px 11px;border-bottom:0.5px solid var(--b);font-size:12px;font-weight:600;color:var(--ink);}
+.aip-body{flex:1;overflow-y:auto;}
+.aip-item{padding:9px 11px;border-bottom:0.5px solid var(--b);}
+.aip-type{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px;}
+.aip-txt{font-size:11px;color:var(--muted);line-height:1.5;}
+.aip-apply{font-size:11px;color:var(--accent);cursor:pointer;display:inline-block;margin-top:3px;}
+.aip-empty{padding:12px 11px;font-size:12px;color:var(--muted);text-align:center;line-height:1.6;}
+/* TOOL PANELS */
+.tool-panel{flex:1;overflow-y:auto;padding:20px 24px;display:flex;flex-direction:column;gap:12px;}
+.tpc{background:var(--card);border:0.5px solid var(--b);border-radius:12px;padding:18px;}
+.tpc-title{font-size:14px;font-weight:600;color:var(--ink);margin-bottom:4px;}
+.tpc-sub{font-size:12px;color:var(--muted);margin-bottom:12px;line-height:1.6;}
+.tpl{font-size:12px;font-weight:500;color:var(--ink);margin-bottom:4px;display:block;}
+.tpi{width:100%;padding:8px 10px;border:0.5px solid var(--bs);border-radius:7px;font-size:13px;background:var(--card);color:var(--ink);font-family:var(--sans);outline:none;}
+.tpi:focus{border-color:var(--accent);}
+textarea.tpi{resize:vertical;line-height:1.65;}
+.tp-row{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px;}
+.tp-btn{padding:7px 16px;border-radius:7px;font-size:12px;font-weight:500;cursor:pointer;border:none;font-family:var(--sans);}
+.tp-btn.pr{background:var(--accent);color:#fff;}
+.tp-btn.gr{background:var(--teal);color:#fff;}
+.tp-btn.ol{background:transparent;border:0.5px solid var(--bs);color:var(--ink);}
+.tp-btn.ol:hover{background:var(--surf);}
+.tp-res{background:var(--surf);border-radius:7px;padding:10px 12px;font-size:12px;line-height:1.75;min-height:48px;white-space:pre-wrap;}
+.ld{display:none;align-items:center;gap:6px;font-size:12px;color:var(--accent);padding:5px 0;}
+@keyframes sp{to{transform:rotate(360deg);}}
+.sp{width:11px;height:11px;border:2px solid rgba(74,63,168,.2);border-top-color:var(--accent);border-radius:50%;animation:sp .7s linear infinite;display:inline-block;}
+.mtabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:9px;}
+.mtab{padding:3px 10px;border-radius:20px;font-size:11px;cursor:pointer;border:0.5px solid var(--bs);background:var(--card);color:var(--muted);}
+.mtab.active{background:var(--al);border-color:rgba(74,63,168,.3);color:var(--accent);}
+.score-ring{width:52px;height:52px;border-radius:50%;border:4px solid var(--teal);display:flex;align-items:center;justify-content:center;flex-direction:column;flex-shrink:0;}
+.score-ring.warn{border-color:var(--amber);}
+.score-ring.danger{border-color:var(--red);}
+.sp-pct{font-size:13px;font-weight:600;color:var(--ink);}
+.sp-lbl{font-size:8px;color:var(--muted);}
+.sg-item{border-left:3px solid var(--accent);padding:6px 9px;margin-bottom:6px;background:var(--surf);border-radius:0 5px 5px 0;}
+.sg-type{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px;}
+.sg-issue{font-size:12px;color:var(--ink);}
+.sg-fix{font-size:11px;color:var(--teal);margin-top:2px;}
+/* FORMAT TEMPLATES */
+.ft-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+.ft-card{border:1.5px solid var(--b);border-radius:9px;padding:12px;cursor:pointer;transition:all .15s;}
+.ft-card:hover,.ft-card.sel{border-color:var(--accent);background:var(--al);}
+.ft-name{font-size:13px;font-weight:600;color:var(--ink);margin-bottom:3px;}
+.ft-detail{font-size:11px;color:var(--muted);line-height:1.45;}
+.cl-item{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:0.5px solid var(--b);font-size:12px;cursor:pointer;}
+.cl-item:last-child{border-bottom:none;}
+.cl-box{width:15px;height:15px;border-radius:4px;border:1.5px solid var(--bs);flex-shrink:0;display:flex;align-items:center;justify-content:center;}
+.cl-box.done{background:var(--teal);border-color:var(--teal);}
+/* MODAL */
+.modal-ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:200;align-items:center;justify-content:center;}
+.modal-ov.show{display:flex;}
+.modal{background:var(--card);border-radius:14px;padding:20px;width:370px;max-width:92%;}
+.modal-title{font-size:15px;font-weight:600;margin-bottom:4px;}
+.modal-sub{font-size:12px;color:var(--muted);margin-bottom:14px;}
+.modal-sel{width:100%;padding:8px 10px;border-radius:7px;border:0.5px solid var(--bs);font-size:13px;font-family:var(--sans);color:var(--ink);background:var(--card);margin-bottom:12px;}
+.modal-btns{display:flex;gap:7px;}
+.modal-cancel{flex:1;padding:8px;border-radius:7px;border:0.5px solid var(--bs);background:transparent;color:var(--ink);font-size:13px;cursor:pointer;}
+.modal-ok{flex:2;padding:8px;border-radius:7px;background:var(--accent);color:#fff;border:none;font-size:13px;font-weight:500;cursor:pointer;}
+::selection{background:var(--al);color:var(--accent);}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a class="tb-logo" href="/dashboard"><div class="tb-lm">DX</div><div class="tb-ln">DocMate Pro</div></a>
+  <div class="tb-sep"></div>
+  <button class="tb-btn" onclick="toggleOutline()">+ Outline</button>
+  <input class="tb-title" id="doc-title" placeholder="Untitled document" onblur="saveTitle(this.value)">
+  <div class="save-pill"><div class="save-dot" id="sv-dot"></div><span id="sv-lbl">Saved</span></div>
+  <button class="tb-btn" onclick="openExport('docx')">Format</button>
+  <button class="tb-btn acc" onclick="openExport('pdf')">Export PDF</button>
+</div>
+
+<div class="tabbar">
+  <div class="tab active" id="t-editor"     onclick="showTab('editor')">Editor</div>
+  <div class="tab"        id="t-citations"  onclick="showTab('citations')">Citations</div>
+  <div class="tab"        id="t-plagiarism" onclick="showTab('plagiarism')">Plagiarism</div>
+  <div class="tab"        id="t-paraphrase" onclick="showTab('paraphrase')">Paraphrase</div>
+  <div class="tab"        id="t-writing"    onclick="showTab('writing')">AI writing</div>
+  <div class="tab"        id="t-format"     onclick="showTab('format')">Format templates</div>
+</div>
+
+<div class="layout">
+  <div class="chsb" id="chsb">
+    <div class="chsb-hd"><div class="chsb-lbl">Chapters</div></div>
+    <div class="ch-list" id="ch-list"></div>
+    <div class="chsb-stats">
+      <div class="stat-row"><span>Progress</span><b id="prog-pct">0%</b></div>
+      <div class="prog-bar"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+      <div id="ch-stat-rows"></div>
+    </div>
+  </div>
+
+  <!-- EDITOR -->
+  <div class="panel active" id="p-editor">
+    <div class="ed-col">
+      <div class="fmt-bar">
+        <select class="fbsel" onchange="ef('formatBlock',this.value);this.value='p'">
+          <option value="p">Paragraph</option><option value="h2">Heading 1</option>
+          <option value="h3">Heading 2</option><option value="h4">Heading 3</option>
+        </select>
+        <div class="fbsep"></div>
+        <button class="fb" onclick="ef('bold')"><b>B</b></button>
+        <button class="fb" onclick="ef('italic')"><i>I</i></button>
+        <button class="fb" onclick="ef('underline')"><u>U</u></button>
+        <div class="fbsep"></div>
+        <button class="fb" onclick="ef('insertUnorderedList')">• List</button>
+        <button class="fb" onclick="ef('insertOrderedList')">1. List</button>
+        <div class="fbsep"></div>
+        <button class="fb" onclick="ef('justifyLeft')">&#8676;</button>
+        <button class="fb" onclick="ef('justifyCenter')">&#8803;</button>
+        <button class="fb" onclick="ef('justifyRight')">&#8677;</button>
+        <div class="fbsep"></div>
+        <button class="fb" onclick="ef('removeFormat')">&#10005; Fmt</button>
+      </div>
+      <div class="ai-bar">
+        <div class="ai-lbl">&#9733; AI</div>
+        <button class="ai-btn" onclick="aiAct('improve')">Improve</button>
+        <button class="ai-btn" onclick="aiAct('academic')">Academic tone</button>
+        <button class="ai-btn" onclick="aiAct('expand')">Expand</button>
+        <button class="ai-btn" onclick="aiAct('shorten')">Shorten</button>
+        <button class="ai-btn" onclick="aiAct('cite')">Add citation</button>
+        <button class="ai-btn" onclick="aiAct('check')">Check logic</button>
+        <button class="ai-btn" onclick="aiAct('grammar')">Grammar fix</button>
+      </div>
+      <div class="ed-scroll"><div class="ed-body" id="ed-body"><div style="text-align:center;color:var(--muted);padding:60px 0;font-size:13px;">Loading...</div></div></div>
+      <div class="status-bar">
+        <div style="display:flex;gap:14px;"><span>Words: <b id="wc-tot">0</b></span><span>Chapter: <b id="cur-ch" style="color:var(--accent);">—</b></span></div>
+        <div class="ai-st"><div class="ai-st-dot" id="ai-dot"></div><span id="ai-st-txt">AI ready</span></div>
+      </div>
+    </div>
+    <div class="aip">
+      <div class="aip-hd">AI suggestions</div>
+      <div class="aip-body" id="aip-body"><div class="aip-empty">Select text and click an AI action to see suggestions.</div></div>
+    </div>
+  </div>
+
+  <!-- CITATIONS -->
+  <div class="panel" id="p-citations">
+    <div class="tool-panel">
+      <div class="tpc">
+        <div class="tpc-title">Fetch &amp; format a citation</div>
+        <div class="tpc-sub">Paste a DOI, PMID or article title. Get a citation in your chosen style.</div>
+        <div class="mtabs" id="cite-fmt-tabs">
+          <div class="mtab active" onclick="setCFmt(this,'APA')">APA</div>
+          <div class="mtab" onclick="setCFmt(this,'Vancouver')">Vancouver</div>
+          <div class="mtab" onclick="setCFmt(this,'MLA')">MLA</div>
+          <div class="mtab" onclick="setCFmt(this,'Chicago')">Chicago</div>
+          <div class="mtab" onclick="setCFmt(this,'Harvard')">Harvard</div>
+          <div class="mtab" onclick="setCFmt(this,'IEEE')">IEEE</div>
+        </div>
+        <div style="display:flex;gap:7px;margin-bottom:9px;">
+          <div style="flex:1;"><label class="tpl">DOI, PMID or title</label><input class="tpi" id="c-query" placeholder="10.1016/..." onkeydown="if(event.key==='Enter')fetchCite()"></div>
+          <div style="flex:0 0 95px;"><label class="tpl">Type</label><select class="tpi" id="c-type"><option>DOI</option><option>PMID</option><option>Title</option></select></div>
+        </div>
+        <div class="ld" id="c-ld"><span class="sp"></span>Fetching...</div>
+        <div class="tp-row" style="margin-top:0;"><button class="tp-btn pr" onclick="fetchCite()">Fetch &amp; format</button></div>
+      </div>
+      <div class="tpc" id="c-res" style="display:none;">
+        <div class="tpl" id="c-res-lbl" style="margin-bottom:7px;">APA Citation</div>
+        <div class="tp-res" id="c-res-text"></div>
+        <div id="c-tags" style="margin-top:7px;"></div>
+        <div class="tp-row"><button class="tp-btn ol" onclick="cpText('c-res-text')">Copy</button><button class="tp-btn pr" onclick="insertCite()">Insert into editor</button><button class="tp-btn ol" onclick="saveCite()">Save</button></div>
+      </div>
+      <div class="tpc">
+        <div class="tpc-title">Saved citations (<span id="c-saved-ct">0</span>)</div>
+        <div id="c-saved-list" style="font-size:12px;color:var(--muted);">No citations saved yet.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PLAGIARISM -->
+  <div class="panel" id="p-plagiarism">
+    <div class="tool-panel">
+      <div class="tpc">
+        <div class="tpc-title">Plagiarism check</div>
+        <div class="tpc-sub">Check the current chapter or paste text. Inline citations like [1] and (Smith, 2023) are preserved during rewriting.</div>
+        <button class="tp-btn ol" onclick="loadChPlag()" style="margin-bottom:9px;font-size:12px;">Use current chapter</button>
+        <label class="tpl">Text to check</label>
+        <textarea class="tpi" id="pg-text" style="min-height:110px;" placeholder="Paste text here..."></textarea>
+        <div class="ld" id="pg-ld" style="margin-top:7px;"><span class="sp"></span>Analysing...</div>
+        <div class="tp-row"><button class="tp-btn pr" onclick="runPlag()">Check plagiarism</button><button class="tp-btn ol" onclick="document.getElementById('pg-text').value='';document.getElementById('pg-res').style.display='none'">Clear</button></div>
+      </div>
+      <div class="tpc" id="pg-res" style="display:none;">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+          <div class="score-ring" id="pg-ring"><div class="sp-pct" id="pg-pct">0%</div><div class="sp-lbl">match</div></div>
+          <div><div style="font-size:13px;font-weight:600;" id="pg-verdict"></div><div style="font-size:11px;color:var(--muted);margin-top:2px;" id="pg-sub"></div></div>
+        </div>
+        <div style="font-size:11px;font-weight:600;color:var(--muted);margin-bottom:5px;">Annotated text</div>
+        <div class="tp-res" id="pg-hl" style="line-height:2;font-size:12px;"></div>
+        <div id="pg-src" style="margin-top:9px;"></div>
+        <div style="border-top:0.5px solid var(--b);margin-top:12px;padding-top:12px;">
+          <div style="font-size:13px;font-weight:600;margin-bottom:3px;">Rewrite (preserve citations)</div>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:8px;">Inline citations [1] (Author,Year) kept intact.</div>
+          <div class="mtabs" id="pg-rw-modes"><div class="mtab active" onclick="setPgRMode(this,'Academic')">Academic</div><div class="mtab" onclick="setPgRMode(this,'Formal')">Formal</div><div class="mtab" onclick="setPgRMode(this,'Concise')">Concise</div></div>
+          <div class="ld" id="pg-rw-ld"><span class="sp"></span>Rewriting...</div>
+          <div class="tp-row"><button class="tp-btn gr" onclick="runPlagRw()">Rewrite (preserve citations)</button><button class="tp-btn ol" onclick="runPlag()">Re-check</button></div>
+        </div>
+      </div>
+      <div class="tpc" id="pg-rw-res" style="display:none;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;flex-wrap:wrap;gap:7px;">
+          <div style="font-size:13px;font-weight:600;">Rewritten text</div>
+          <div class="tp-row" style="margin-top:0;"><button class="tp-btn ol" onclick="cpText('pg-rw-out')" style="font-size:12px;">Copy</button><button class="tp-btn pr" onclick="applyPlagRw()" style="font-size:12px;">Apply to editor</button></div>
+        </div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:7px;" id="pg-cites-kept"></div>
+        <div class="tp-res" id="pg-rw-out" style="font-size:12px;line-height:1.85;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PARAPHRASE -->
+  <div class="panel" id="p-paraphrase">
+    <div class="tool-panel">
+      <div class="tpc">
+        <div class="tpc-title">Paraphrasing</div>
+        <div class="tpc-sub">Rewrite in five modes. Select text in the editor first, or paste text below.</div>
+        <div class="mtabs" id="para-modes"><div class="mtab active" onclick="setParaM(this,'Academic')">Academic</div><div class="mtab" onclick="setParaM(this,'Concise')">Concise</div><div class="mtab" onclick="setParaM(this,'Creative')">Creative</div><div class="mtab" onclick="setParaM(this,'Formal')">Formal</div><div class="mtab" onclick="setParaM(this,'Simple')">Simple</div></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;">
+          <div><label class="tpl">Original text</label><textarea class="tpi" id="para-in" style="min-height:150px;" placeholder="Paste text..."></textarea></div>
+          <div><label class="tpl">Rewritten output</label><div class="tp-res" id="para-out" style="min-height:150px;">Output will appear here.</div></div>
+        </div>
+        <div class="ld" id="para-ld" style="margin-top:7px;"><span class="sp"></span>Rewriting...</div>
+        <div class="tp-row"><button class="tp-btn ol" onclick="loadSelPara()">Use selection</button><button class="tp-btn pr" onclick="runPara()">Paraphrase</button><button class="tp-btn ol" onclick="cpText('para-out')">Copy output</button><button class="tp-btn ol" onclick="applyPara()">Apply to editor</button></div>
+        <div id="para-stats" style="font-size:11px;color:var(--muted);margin-top:7px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI WRITING -->
+  <div class="panel" id="p-writing">
+    <div class="tool-panel">
+      <div class="tpc">
+        <div class="tpc-title">AI Writing Coach</div>
+        <div class="tpc-sub">Grammar, clarity, academic tone, shorten, expand — structured suggestions for every issue.</div>
+        <div class="mtabs" id="writing-modes"><div class="mtab active" onclick="setWMode(this,'grammar')">Grammar check</div><div class="mtab" onclick="setWMode(this,'clarity')">Clarity</div><div class="mtab" onclick="setWMode(this,'academic')">Academic tone</div><div class="mtab" onclick="setWMode(this,'shorten')">Shorten</div><div class="mtab" onclick="setWMode(this,'expand')">Expand</div></div>
+        <label class="tpl">Text to analyse</label>
+        <textarea class="tpi" id="wr-text" style="min-height:110px;" placeholder="Paste text or load current chapter..."></textarea>
+        <div class="ld" id="wr-ld" style="margin-top:7px;"><span class="sp"></span>Analysing...</div>
+        <div class="tp-row"><button class="tp-btn ol" onclick="loadChWr()">Load current chapter</button><button class="tp-btn pr" onclick="runWr()">Analyse with AI</button></div>
+      </div>
+      <div class="tpc" id="wr-res" style="display:none;">
+        <div style="font-size:14px;font-weight:600;margin-bottom:10px;">Suggestions</div>
+        <div id="wr-sugs"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FORMAT TEMPLATES -->
+  <div class="panel" id="p-format">
+    <div class="tool-panel">
+      <div class="tpc">
+        <div class="tpc-title">University format templates</div>
+        <div class="tpc-sub">Choose your university or journal format. Applies font, margins, line spacing, and citation style.</div>
+        <div class="ft-grid" id="ft-grid"></div>
+        <div class="tp-row" style="margin-top:12px;"><button class="tp-btn pr" onclick="applyFmt()">Apply &amp; export DOCX</button><button class="tp-btn ol" onclick="applyFmt('pdf')">Apply &amp; export PDF</button></div>
+      </div>
+      <div class="tpc">
+        <div class="tpc-title">Submission checklist</div>
+        <div class="tpc-sub">Tick off each item before submitting.</div>
+        <div id="checklist"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- EXPORT MODAL -->
+<div class="modal-ov" id="exp-modal">
+  <div class="modal">
+    <div class="modal-title" id="exp-title">Format &amp; Export</div>
+    <div class="modal-sub">Choose your university format.</div>
+    <select class="modal-sel" id="exp-uni">
+      <option value="apa7">APA 7th Edition</option>
+      <option value="vancouver">Vancouver — Medical / Health</option>
+      <option value="iit">IIT India — PhD / M.Tech</option>
+      <option value="du">Delhi University — Masters &amp; PhD</option>
+      <option value="oxford">Oxford — DPhil</option>
+      <option value="ieee">IEEE — Engineering / CS</option>
+    </select>
+    <div class="modal-btns">
+      <button class="modal-cancel" onclick="closeExp()">Cancel</button>
+      <button class="modal-ok" id="exp-btn" onclick="doExport()">Download DOCX</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const DOC_ID = new URLSearchParams(window.location.search).get('id');
+if (!DOC_ID) { window.location.href = '/dashboard'; }
+
+// Show default chapters immediately - don't wait for API
+const TOKEN_KEY = 'dx_token';
+if (!localStorage.getItem(TOKEN_KEY)) { window.location.href = '/auth'; }
+
+let chapters=[], curKey=null, expType='docx', saveTimer=null;
+let paraMode='Academic', wMode='grammar', citeFmt='APA', pgRMode='Academic', selFmt='apa7';
+let lastCite=null, lastPlagRw=null, lastPara=null;
+
+// ── TABS ──────────────────────────────────────
+function showTab(tab) {
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p=>p.style.display='none');
+  document.getElementById('t-'+tab).classList.add('active');
+  document.getElementById('p-'+tab).style.display='flex';
+  if(tab==='citations') loadSavedCites();
+  if(tab==='format')    renderFmtTemplates();
+}
+
+// ── OUTLINE ───────────────────────────────────
+function toggleOutline(){const sb=document.getElementById('chsb');sb.style.display=sb.style.display==='none'?'flex':'none';}
+
+// ── LOAD DOC ──────────────────────────────────
+const DEFAULT_CHAPTERS=[
+  {key:'intro',  name:'1. Introduction',     content:'', target:600},
+  {key:'lit',    name:'2. Literature Review', content:'', target:2000},
+  {key:'method', name:'3. Methodology',       content:'', target:1500},
+  {key:'results',name:'4. Results',           content:'', target:1500},
+  {key:'discuss',name:'5. Discussion',        content:'', target:1200},
+  {key:'concl',  name:'6. Conclusion',        content:'', target:600},
+  {key:'refs',   name:'7. References',        content:'', target:200},
+];
+
+async function loadDoc(){
+  // Step 1: Show default chapters immediately so editor is usable right away
+  chapters = DEFAULT_CHAPTERS;
+  document.getElementById('doc-title').value = 'Loading...';
+  renderSidebar(); renderEditor();
+  if(chapters.length) setChapter(chapters[0].key);
+  updateStats();
+
+  // Step 2: Try to load real content from server
+  try{
+    const token = localStorage.getItem(TOKEN_KEY);
+    if(!token) return;
+    const resp = await fetch('/api/documents/' + DOC_ID, {
+      headers: {'Authorization': 'Bearer ' + token}
+    });
+    if(!resp.ok) {
+      if(resp.status === 401) { localStorage.removeItem(TOKEN_KEY); window.location.href='/auth'; return; }
+      console.warn('Doc load status:', resp.status);
+      document.getElementById('doc-title').value = 'Untitled document';
+      return;
+    }
+    const data = await resp.json();
+    const doc  = data.document;
+    let c = {};
+    try{ c = typeof doc.content==='string' ? JSON.parse(doc.content) : (doc.content||{}); }catch(e){}
+    if(c.chapters && c.chapters.length) {
+      chapters = c.chapters;
+      renderSidebar(); renderEditor();
+      if(chapters.length) setChapter(chapters[0].key);
+      updateStats();
+    }
+    document.getElementById('doc-title').value = doc.title || 'Untitled document';
+    setSave(true);
+  }catch(e){
+    document.getElementById('doc-title').value = 'Untitled document';
+    console.warn('loadDoc error:', e.message);
+  }
+}
+
+// ── SIDEBAR ───────────────────────────────────
+function renderSidebar(){
+  const list=document.getElementById('ch-list');
+  list.innerHTML=chapters.map(ch=>{
+    const wc=DocXMate.utils.wordCount(DocXMate.utils.stripHtml(ch.content||''));
+    const pct=Math.min(100,Math.round(wc/(ch.target||500)*100));
+    const active=ch.key===curKey;
+    return `<div class="chi${active?' active':''}" onclick="setChapter('${ch.key}')" data-key="${ch.key}">
+      <div class="chi-dot"></div>
+      <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${ch.name}</span>
+      <span class="chi-wc">${pct}%</span>
+    </div>`;
+  }).join('');
+  document.getElementById('ch-stat-rows').innerHTML=chapters.map(ch=>{
+    const wc=DocXMate.utils.wordCount(DocXMate.utils.stripHtml(ch.content||''));
+    const pct=Math.min(100,Math.round(wc/(ch.target||500)*100));
+    return `<div class="stat-row"><span>${ch.name.replace(/^\d+\.\s*/,'').slice(0,12)}</span><b>${pct}%</b></div>`;
+  }).join('');
+}
+
+function setChapter(key){
+  curKey=key;
+  const ch=chapters.find(c=>c.key===key);
+  document.getElementById('cur-ch').textContent=ch?ch.name:'—';
+  document.querySelectorAll('.chi').forEach(el=>el.classList.toggle('active',el.dataset.key===key));
+  const h=document.querySelector('[data-chkey="'+key+'"]');
+  if(h)h.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+// ── EDITOR ────────────────────────────────────
+function renderEditor(){
+  const body=document.getElementById('ed-body');body.innerHTML='';
+  chapters.forEach(ch=>{
+    const h=document.createElement('div');h.className='ch-h';h.textContent=ch.name;h.dataset.chkey=ch.key;body.appendChild(h);
+    const ed=document.createElement('div');ed.className='editable';ed.id='ed-'+ch.key;
+    ed.contentEditable='true';ed.spellcheck=true;ed.dataset.ph='Start writing '+ch.name.toLowerCase()+'…';
+    ed.innerHTML=ch.content||'';
+    ed.addEventListener('input',()=>onEdit(ch.key,ed));
+    ed.addEventListener('focus',()=>setChapter(ch.key));
+    body.appendChild(ed);
+  });
+}
+
+function onEdit(key,ed){
+  const ch=chapters.find(c=>c.key===key);if(ch)ch.content=ed.innerHTML;
+  updateStats();setSave(false);clearTimeout(saveTimer);
+  saveTimer=setTimeout(async()=>{try{await DocXMate.documents.update(DOC_ID,{content:{chapters}});setSave(true);}catch(e){}},1500);
+}
+
+function setSave(saved){
+  document.getElementById('sv-dot').className='save-dot'+(saved?'':' dirty');
+  document.getElementById('sv-lbl').textContent=saved?'Saved':'Saving…';
+}
+
+function updateStats(){
+  const tot=chapters.reduce((s,ch)=>s+DocXMate.utils.wordCount(DocXMate.utils.stripHtml(ch.content||'')),0);
+  const tgt=chapters.reduce((s,ch)=>s+(ch.target||500),0);
+  const pct=tgt>0?Math.min(100,Math.round(tot/tgt*100)):0;
+  document.getElementById('wc-tot').textContent=tot.toLocaleString();
+  document.getElementById('prog-fill').style.width=pct+'%';
+  document.getElementById('prog-pct').textContent=pct+'%';
+  renderSidebar();
+}
+
+function ef(cmd,val){document.execCommand(cmd,false,val||null);}
+async function saveTitle(v){
+  if(!v.trim())return;
+  try{
+    const token=localStorage.getItem(TOKEN_KEY);if(!token)return;
+    await fetch('/api/documents/'+DOC_ID,{method:'PUT',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({title:v.trim()})});
+  }catch(e){}
+}
+
+// ── AI ACTIONS ────────────────────────────────
+const ACOLS={improve:'var(--teal)',academic:'var(--accent)',expand:'#185fa5',shorten:'var(--amber)',cite:'var(--teal)',check:'#854f0b',grammar:'var(--teal)'};
+
+function setAiBusy(b){
+  document.querySelectorAll('.ai-btn').forEach(btn=>btn.disabled=b);
+  document.getElementById('ai-dot').className='ai-st-dot'+(b?' busy':'');
+  document.getElementById('ai-st-txt').textContent=b?'Claude is working…':'AI ready';
+}
+
+function addSug(type,text,result,col){
+  const body=document.getElementById('aip-body');
+  body.querySelector('.aip-empty')&&body.querySelector('.aip-empty').remove();
+  const item=document.createElement('div');item.className='aip-item';
+  item.innerHTML=`<div class="aip-type" style="color:${col||'var(--accent)'};">${type}</div>
+    <div class="aip-txt">${text}</div>
+    ${result?`<span class="aip-apply" onclick="applyAI(this)" data-r="${result.replace(/"/g,'&quot;')}">Apply &rarr;</span>`:''}`;
+  body.insertBefore(item,body.firstChild);
+}
+
+function applyAI(el){
+  const r=el.getAttribute('data-r');if(!r||!curKey)return;
+  const ed=document.getElementById('ed-'+curKey);if(!ed)return;
+  const sel=window.getSelection();
+  if(sel&&sel.toString().trim().length>5)document.execCommand('insertText',false,r);
+  else ed.innerHTML+='<p>'+r+'</p>';
+  const ch=chapters.find(c=>c.key===curKey);if(ch)ch.content=ed.innerHTML;
+  onEdit(curKey,ed);DocXMate.utils.showToast('Applied!','success');
+}
+
+async function aiAct(action){
+  const sel=window.getSelection();let text='',hasSel=false;
+  if(sel&&sel.toString().trim().length>10){text=sel.toString().trim();hasSel=true;}
+  else{const ch=chapters.find(c=>c.key===curKey);text=ch?DocXMate.utils.stripHtml(ch.content||''):'';}
+  if(!text.trim()){DocXMate.utils.showToast('Write something first, or select text.','info');return;}
+  setAiBusy(true);
+  try{
+    const token=localStorage.getItem(TOKEN_KEY);
+    if(!token){DocXMate.utils.showToast('Please sign in again','error');return;}
+    const aiResp=await fetch('/api/ai/editor',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({text,action})});
+    if(!aiResp.ok){const ed=await aiResp.json();throw new Error(ed.error||'AI error');}
+    const resp=await aiResp.json();
+    const result=resp.result||'';
+    if(action==='check'){addSug('Logic check',result,null,ACOLS[action]);}
+    else{
+      addSug(action.charAt(0).toUpperCase()+action.slice(1),result.length>110?result.slice(0,110)+'…':result,result,ACOLS[action]);
+      if(hasSel){document.execCommand('insertText',false,result);const ch=chapters.find(c=>c.key===curKey);const ed=document.getElementById('ed-'+curKey);if(ch&&ed){ch.content=ed.innerHTML;onEdit(curKey,ed);}DocXMate.utils.showToast('Applied to selection','success');}
+      else DocXMate.utils.showToast('Click Apply in panel →','info');
+    }
+  }catch(e){addSug('Error',e.message,null,'var(--red)');DocXMate.utils.showToast(e.message,'error');}
+  setAiBusy(false);
+}
+
+// ── CITATIONS ─────────────────────────────────
+function setCFmt(el,fmt){document.querySelectorAll('#cite-fmt-tabs .mtab').forEach(b=>b.classList.remove('active'));el.classList.add('active');citeFmt=fmt;}
+
+async function fetchCite(){
+  const q=document.getElementById('c-query').value.trim();
+  const t=document.getElementById('c-type').value;
+  if(!q){DocXMate.utils.showToast('Enter DOI, PMID or title','error');return;}
+  document.getElementById('c-ld').style.display='flex';document.getElementById('c-res').style.display='none';
+  try{
+    const token=localStorage.getItem(TOKEN_KEY);
+    const citeResp=await fetch('/api/ai/citation',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({query:q,type:t,format:citeFmt})});
+    if(!citeResp.ok){const ce=await citeResp.json();throw new Error(ce.error||'Citation error');}
+    const data=await citeResp.json();lastCite=data;
+    document.getElementById('c-res-lbl').textContent=citeFmt+' Citation';
+    document.getElementById('c-res-text').innerHTML=data.citation||data.formattedCitation||q;
+    document.getElementById('c-tags').innerHTML=(data.tags||[]).map(t=>`<span style="font-size:10px;background:var(--al);color:var(--accent);padding:1px 7px;border-radius:20px;margin-right:3px;">${t}</span>`).join('');
+    document.getElementById('c-res').style.display='block';
+  }catch(e){DocXMate.utils.showToast(e.message,'error');}
+  document.getElementById('c-ld').style.display='none';
+}
+
+function insertCite(){
+  if(!lastCite||!curKey){DocXMate.utils.showToast('Select a chapter first','error');return;}
+  const ed=document.getElementById('ed-'+curKey);if(!ed)return;
+  document.execCommand('insertText',false,' '+document.getElementById('c-res-text').textContent);
+  const ch=chapters.find(c=>c.key===curKey);if(ch){ch.content=ed.innerHTML;onEdit(curKey,ed);}
+  DocXMate.utils.showToast('Inserted into editor','success');showTab('editor');
+}
+
+async function saveCite(){
+  if(!lastCite)return;
+  try{
+    const tkn=localStorage.getItem(TOKEN_KEY);
+    await fetch('/api/citations',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+tkn},body:JSON.stringify({documentId:DOC_ID,format:citeFmt,rawInput:document.getElementById('c-query').value,formattedCitation:document.getElementById('c-res-text').textContent,biblioEntry:lastCite.biblioEntry,shortTitle:lastCite.shortTitle})});
+    DocXMate.utils.showToast('Saved!','success');loadSavedCites();
+  }catch(e){DocXMate.utils.showToast(e.message,'error');}
+}
+
+async function loadSavedCites(){
+  try{
+    const tkn=localStorage.getItem(TOKEN_KEY);
+    const cr=await fetch('/api/citations',{headers:{'Authorization':'Bearer '+tkn}});
+    const r=await cr.json();const cits=r.citations||[];
+    document.getElementById('c-saved-ct').textContent=cits.length;
+    document.getElementById('c-saved-list').innerHTML=cits.length?cits.map(c=>`<div style="padding:7px 0;border-bottom:0.5px solid var(--b);font-size:12px;"><b>${c.short_title||'Citation'}</b><span style="color:var(--muted);margin-left:6px;">${c.format} · ${DocXMate.utils.timeAgo(c.created_at)}</span></div>`).join(''):'<div style="font-size:12px;color:var(--muted);">No citations saved yet.</div>';
+  }catch(e){}
+}
+
+// ── PLAGIARISM ────────────────────────────────
+function loadChPlag(){const ch=chapters.find(c=>c.key===curKey);if(ch)document.getElementById('pg-text').value=DocXMate.utils.stripHtml(ch.content||'');DocXMate.utils.showToast('Chapter loaded','success');}
+function setPgRMode(el,mode){document.querySelectorAll('#pg-rw-modes .mtab').forEach(b=>b.classList.remove('active'));el.classList.add('active');pgRMode=mode;}
+
+async function runPlag(){
+  const text=document.getElementById('pg-text').value.trim();
+  if(!text){DocXMate.utils.showToast('Enter text first','error');return;}
+  document.getElementById('pg-ld').style.display='flex';document.getElementById('pg-res').style.display='none';document.getElementById('pg-rw-res').style.display='none';
+  try{
+    const token=localStorage.getItem(TOKEN_KEY);
+    const pgResp=await fetch('/api/ai/plagiarism',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({text})});
+    if(!pgResp.ok){const pe=await pgResp.json();throw new Error(pe.error||'Plagiarism error');}
+    const data=await pgResp.json();const score=data.score||0;
+    const ring=document.getElementById('pg-ring');ring.className='score-ring'+(score>30?' danger':score>12?' warn':'');
+    document.getElementById('pg-pct').textContent=score+'%';
+    document.getElementById('pg-verdict').textContent=data.verdict||'';
+    document.getElementById('pg-sub').textContent=data.sub||'';
+    document.getElementById('pg-hl').innerHTML=(data.segments||[]).map(s=>{const t=typeof s==='string'?s:(s.text||'');const sv=typeof s==='string'?'none':(s.severity||'none');const st=sv==='high'?'background:#fdeaea;color:#791f1f;border-radius:3px;padding:0 2px;':sv==='moderate'?'background:#fef3dc;color:#633806;border-radius:3px;padding:0 2px;':'';return st?`<span style="${st}">${t}</span>`:`<span>${t}</span>`;}).join('');
+    document.getElementById('pg-src').innerHTML=(data.sources||[]).map(s=>`<div style="display:flex;justify-content:space-between;padding:3px 0;border-bottom:0.5px solid var(--b);font-size:11px;"><span style="color:var(--muted);">${s.name}</span><span style="font-weight:500;color:${s.pct>15?'var(--red)':s.pct>8?'var(--amber)':'var(--teal)'};">${s.pct}%</span></div>`).join('');
+    document.getElementById('pg-res').style.display='block';
+  }catch(e){DocXMate.utils.showToast(e.message,'error');}
+  document.getElementById('pg-ld').style.display='none';
+}
+
+async function runPlagRw(){
+  const text=document.getElementById('pg-text').value.trim();if(!text)return;
+  document.getElementById('pg-rw-ld').style.display='flex';document.getElementById('pg-rw-res').style.display='none';
+  try{
+    const token=localStorage.getItem(TOKEN_KEY);
+    const prResp=await fetch('/api/ai/plagiarism-rewrite',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({text,mode:pgRMode})});
+    if(!prResp.ok){const pre=await prResp.json();throw new Error(pre.error||'Rewrite error');}
+    const data=await prResp.json();lastPlagRw=data.rewritten||'';
+    document.getElementById('pg-rw-out').textContent=lastPlagRw;
+    const cites=data.citationsFound||[];
+    document.getElementById('pg-cites-kept').innerHTML=cites.length?'Citations preserved: '+cites.map(c=>`<span style="background:var(--tl);color:#085041;padding:1px 5px;border-radius:4px;font-size:10px;margin:0 2px;">${c}</span>`).join(''):'No inline citations detected.';
+    document.getElementById('pg-rw-res').style.display='block';
+  }catch(e){DocXMate.utils.showToast(e.message,'error');}
+  document.getElementById('pg-rw-ld').style.display='none';
+}
+
+async function applyPlagRw(){
+  if(!lastPlagRw||!curKey){DocXMate.utils.showToast('Select a chapter first','error');return;}
+  const ed=document.getElementById('ed-'+curKey);if(!ed)return;
+  ed.innerHTML=lastPlagRw.split('\\n').map(l=>l.trim()?`<p>${l}</p>`:'').join('');
+  const ch=chapters.find(c=>c.key===curKey);if(ch){ch.content=ed.innerHTML;onEdit(curKey,ed);}
+  DocXMate.utils.showToast('Applied!','success');showTab('editor');
+}
+
+// ── PARAPHRASE ────────────────────────────────
+function setParaM(el,mode){document.querySelectorAll('#para-modes .mtab').forEach(b=>b.classList.remove('active'));el.classList.add('active');paraMode=mode;}
+function loadSelPara(){const sel=window.getSelection();if(sel&&sel.toString().trim())document.getElementById('para-in').value=sel.toString().trim();else{const ch=chapters.find(c=>c.key===curKey);if(ch)document.getElementById('para-in').value=DocXMate.utils.stripHtml(ch.content||'');}DocXMate.utils.showToast('Loaded','info');}
+
+async function runPara(){
+  const text=document.getElementById('para-in').value.trim();
+  if(!text){DocXMate.utils.showToast('Enter text first','error');return;}
+  document.getElementById('para-ld').style.display='flex';document.getElementById('para-out').textContent='Rewriting…';
+  try{
+    const token=localStorage.getItem(TOKEN_KEY);
+    const paResp=await fetch('/api/ai/paraphrase',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({text,mode:paraMode})});
+    if(!paResp.ok){const pae=await paResp.json();throw new Error(pae.error||'Paraphrase error');}
+    const data=await paResp.json();lastPara=data.rewritten||'';
+    document.getElementById('para-out').textContent=lastPara;
+    document.getElementById('para-stats').textContent=`Mode: ${paraMode} · Original: ${data.originalWordCount}w · New: ${data.newWordCount}w`;
+  }catch(e){document.getElementById('para-out').textContent='Error: '+e.message;DocXMate.utils.showToast(e.message,'error');}
+  document.getElementById('para-ld').style.display='none';
+}
+
+async function applyPara(){
+  if(!lastPara||!curKey){DocXMate.utils.showToast('Select a chapter first','error');return;}
+  const ed=document.getElementById('ed-'+curKey);if(!ed)return;
+  const sel=window.getSelection();
+  if(sel&&sel.toString().trim().length>5)document.execCommand('insertText',false,lastPara);
+  else ed.innerHTML=lastPara.split('\\n').map(l=>l.trim()?`<p>${l}</p>`:'').join('');
+  const ch=chapters.find(c=>c.key===curKey);if(ch){ch.content=ed.innerHTML;onEdit(curKey,ed);}
+  DocXMate.utils.showToast('Applied!','success');showTab('editor');
+}
+
+// ── AI WRITING ────────────────────────────────
+function setWMode(el,mode){document.querySelectorAll('#writing-modes .mtab').forEach(b=>b.classList.remove('active'));el.classList.add('active');wMode=mode;}
+function loadChWr(){const ch=chapters.find(c=>c.key===curKey);if(ch)document.getElementById('wr-text').value=DocXMate.utils.stripHtml(ch.content||'');DocXMate.utils.showToast('Chapter loaded','success');}
+
+async function runWr(){
+  const text=document.getElementById('wr-text').value.trim();
+  if(!text){DocXMate.utils.showToast('Enter text first','error');return;}
+  document.getElementById('wr-ld').style.display='flex';document.getElementById('wr-res').style.display='none';
+  try{
+    const token=localStorage.getItem(TOKEN_KEY);
+    const wrResp=await fetch('/api/ai/writing',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({text,mode:wMode})});
+    if(!wrResp.ok){const wre=await wrResp.json();throw new Error(wre.error||'Writing error');}
+    const data=await wrResp.json();
+    const COLS={Grammar:'var(--accent)',Clarity:'#185fa5',Tone:'#854f0b',Suggestion:'var(--accent)',Good:'var(--teal)',Warning:'var(--red)'};
+    document.getElementById('wr-sugs').innerHTML=(data.suggestions||[]).map(s=>`<div class="sg-item" style="border-left-color:${COLS[s.type]||'var(--accent)'};">
+      <div class="sg-type" style="color:${COLS[s.type]||'var(--accent)'};">${s.type}</div>
+      <div class="sg-issue">${s.issue}</div>
+      ${s.fix?`<div class="sg-fix">→ ${s.fix}</div>`:''}
+    </div>`).join('')||'<div style="font-size:12px;color:var(--muted);">No issues found — text looks great!</div>';
+    document.getElementById('wr-res').style.display='block';
+  }catch(e){DocXMate.utils.showToast(e.message,'error');}
+  document.getElementById('wr-ld').style.display='none';
+}
+
+// ── FORMAT TEMPLATES ──────────────────────────
+const FMTS=[
+  {id:'apa7',name:'APA 7th Edition',detail:'Times New Roman 12pt · Double spaced · 2.54cm margins · Author-year'},
+  {id:'vancouver',name:'Vancouver',detail:'Times New Roman 12pt · Double spaced · Numbered [1] · Medical'},
+  {id:'iit',name:'IIT India',detail:'Times New Roman 12pt · 1.5 spaced · 3.81cm left · PhD / M.Tech'},
+  {id:'du',name:'Delhi University',detail:'Times New Roman 12pt · Double spaced · 3.81cm left · Masters &amp; PhD'},
+  {id:'oxford',name:'Oxford DPhil',detail:'Arial 12pt · 1.5 spaced · 3.18cm margins · OSCOLA'},
+  {id:'ieee',name:'IEEE',detail:'Times New Roman 10pt · Single spaced · [1] · Engineering / CS'},
+];
+const CL=[
+  'Title page with name, institution, date','Abstract (150–300 words)',
+  'Table of contents with page numbers','All chapters complete',
+  'Plagiarism score below 10%','All inline citations have references',
+  'Reference list in required style','Figures and tables numbered',
+  'Page numbers on all pages','Correct margins applied',
+  'Font and size consistent throughout','Supervisor name included (if required)',
+];
+
+function renderFmtTemplates(){
+  document.getElementById('ft-grid').innerHTML=FMTS.map(t=>`<div class="ft-card${t.id===selFmt?' sel':''}" onclick="selFmtTemplate('${t.id}',this)"><div class="ft-name">${t.name}</div><div class="ft-detail">${t.detail}</div></div>`).join('');
+  document.getElementById('checklist').innerHTML=CL.map((item,i)=>`<div class="cl-item" onclick="toggleCL(this)"><div class="cl-box" id="cl-${i}"></div><span>${item}</span></div>`).join('');
+}
+
+function selFmtTemplate(id,el){selFmt=id;document.querySelectorAll('.ft-card').forEach(c=>c.classList.remove('sel'));el.classList.add('sel');}
+function toggleCL(item){const b=item.querySelector('.cl-box');const done=b.classList.contains('done');if(done){b.classList.remove('done');b.innerHTML='';item.querySelector('span').style.textDecoration='';}else{b.classList.add('done');b.innerHTML='<svg width="10" height="10" viewBox="0 0 10 10"><polyline points="1.5,5 4,7.5 8.5,2" stroke="#fff" stroke-width="1.5" fill="none"/></svg>';item.querySelector('span').style.textDecoration='line-through';item.querySelector('span').style.color='var(--muted)';}}
+function applyFmt(type){expType=type||'docx';document.getElementById('exp-uni').value=selFmt;openExport(expType);}
+
+// ── EXPORT ────────────────────────────────────
+function openExport(type){expType=type;document.getElementById('exp-title').textContent=type==='docx'?'Format & Export Word Doc':'Format & Export PDF';document.getElementById('exp-btn').textContent=type==='docx'?'Download DOCX':'Open print view';document.getElementById('exp-modal').classList.add('show');}
+function closeExp(){document.getElementById('exp-modal').classList.remove('show');}
+document.getElementById('exp-modal').addEventListener('click',e=>{if(e.target===e.currentTarget)closeExp();});
+
+async function doExport(){
+  const uni=document.getElementById('exp-uni').value;const btn=document.getElementById('exp-btn');
+  btn.disabled=true;btn.textContent='Preparing…';
+  try{
+    const token=localStorage.getItem(TOKEN_KEY);
+    if(token){await fetch('/api/documents/'+DOC_ID,{method:'PUT',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({content:{chapters}})});}
+    if(expType==='docx'){
+      try{
+        const r=await fetch('/api/export/docx/'+DOC_ID,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({university:uni})});
+        if(r.ok){const blob=await r.blob();const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='thesis.docx';a.click();URL.revokeObjectURL(url);DocXMate.utils.showToast('DOCX downloaded!','success');}
+        else{DocXMate.utils.showToast('Export failed. Check API key.','error');}
+      }catch(e){DocXMate.utils.showToast('Export error: '+e.message,'error');}
+    }else{window.print();DocXMate.utils.showToast('Press Ctrl+P → Save as PDF','info');}
+    closeExp();
+  }catch(e){DocXMate.utils.showToast(e.message,'error');}
+  btn.disabled=false;btn.textContent=expType==='docx'?'Download DOCX':'Open print view';
+}
+
+// ── UTILS ─────────────────────────────────────
+function cpText(id){const el=document.getElementById(id);navigator.clipboard.writeText(el.textContent||el.innerText).then(()=>DocXMate.utils.showToast('Copied!','success'));}
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='s'){e.preventDefault();(async()=>{const token=localStorage.getItem(TOKEN_KEY);if(!token)return;try{const r=await fetch('/api/documents/'+DOC_ID,{method:'PUT',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({content:{chapters}})});if(r.ok)setSave(true);}catch(e){}})(); }});
+
+loadDoc();
+</script>
+</body>
+</html>

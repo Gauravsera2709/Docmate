@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Research Kickstarter — DocXMate</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%234a3fa8'/><text x='5' y='23' font-family='sans-serif' font-weight='700' font-size='14' fill='white'>DX</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="/assets/api.js"></script>
+<style>
+:root{--ink:#0f0e0c;--paper:#faf9f6;--accent:#4a3fa8;--accent-light:#ebe9fd;--teal:#1a9470;--teal-light:#e0f4ed;--amber:#c47d10;--amber-light:#fef3dc;--red:#b03030;--muted:#6b6860;--border:rgba(15,14,12,0.09);--border-strong:rgba(15,14,12,0.16);--card:#fff;--surface:#f5f4f1;--sans:'DM Sans',sans-serif;--serif:'Instrument Serif',serif;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--sans);background:var(--paper);color:var(--ink);min-height:100vh;}
+.topbar{background:var(--card);border-bottom:0.5px solid var(--border);padding:0 24px;display:flex;align-items:center;gap:12px;height:50px;position:sticky;top:0;z-index:10;}
+.tb-back{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:7px;border:0.5px solid var(--border-strong);font-size:12px;color:var(--muted);cursor:pointer;text-decoration:none;}
+.tb-back:hover{background:var(--surface);}
+.tb-title{font-size:14px;font-weight:500;color:var(--ink);}
+.content{max-width:900px;margin:0 auto;padding:36px 24px;}
+.page-title{font-family:var(--serif);font-size:28px;color:var(--ink);margin-bottom:6px;}
+.page-sub{font-size:14px;color:var(--muted);line-height:1.6;margin-bottom:28px;}
+.card{background:var(--card);border:0.5px solid var(--border);border-radius:12px;padding:24px;margin-bottom:16px;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.field{margin-bottom:0;}
+.label{font-size:12px;font-weight:500;color:var(--ink);margin-bottom:5px;display:block;}
+.input{width:100%;padding:10px 12px;border:0.5px solid var(--border-strong);border-radius:8px;font-size:13px;background:var(--card);color:var(--ink);font-family:var(--sans);outline:none;}
+.input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(74,63,168,.08);}
+select.input{cursor:pointer;}
+textarea.input{resize:vertical;line-height:1.65;}
+.btn-row{display:flex;gap:8px;margin-top:16px;}
+.btn{padding:10px 22px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;border:none;font-family:var(--sans);}
+.btn.primary{background:var(--accent);color:#fff;}
+.btn.primary:hover{opacity:.88;}
+.btn.outline{background:transparent;border:0.5px solid var(--border-strong);color:var(--ink);}
+.btn.outline:hover{background:var(--surface);}
+.btn:disabled{opacity:.5;cursor:not-allowed;}
+.loading{display:none;align-items:center;gap:8px;font-size:13px;color:var(--accent);padding:8px 0;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.spinner{width:14px;height:14px;border:2px solid rgba(74,63,168,.2);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0;}
+
+/* RESULTS */
+.result-section{margin-bottom:20px;}
+.rs-title{font-size:13px;font-weight:600;color:var(--ink);margin-bottom:10px;padding-bottom:6px;border-bottom:0.5px solid var(--border);display:flex;align-items:center;gap:6px;}
+.rs-icon{width:20px;height:20px;border-radius:5px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.article-card{background:var(--surface);border-radius:8px;padding:12px 14px;margin-bottom:8px;}
+.article-num{font-size:10px;font-weight:600;color:var(--accent);background:var(--accent-light);padding:1px 7px;border-radius:20px;display:inline-block;margin-bottom:5px;}
+.article-title{font-size:13px;font-weight:500;color:var(--ink);margin-bottom:3px;line-height:1.35;}
+.article-meta{font-size:11px;color:var(--muted);margin-bottom:5px;}
+.article-summary{font-size:12px;color:var(--muted);line-height:1.55;}
+.article-tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px;}
+.tag{font-size:10px;padding:1px 7px;border-radius:20px;background:var(--accent-light);color:var(--accent);}
+.method-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.method-item{background:var(--surface);border-radius:8px;padding:12px;}
+.method-label{font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px;}
+.method-val{font-size:13px;color:var(--ink);line-height:1.5;}
+.list-item{font-size:13px;color:var(--muted);line-height:1.65;padding:4px 0;border-bottom:0.5px solid var(--border);display:flex;gap:8px;}
+.list-item:last-child{border-bottom:none;}
+.list-num{font-size:11px;font-weight:600;color:var(--accent);flex-shrink:0;margin-top:1px;}
+.gap-item{background:var(--surface);border-radius:8px;padding:10px 14px;margin-bottom:6px;font-size:13px;color:var(--ink);line-height:1.55;display:flex;gap:8px;}
+.gap-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);flex-shrink:0;margin-top:6px;}
+.prose{font-size:13px;color:var(--ink);line-height:1.8;white-space:pre-wrap;}
+.table-wrap{overflow-x:auto;margin-top:6px;}
+table{width:100%;border-collapse:collapse;font-size:12px;}
+th{background:var(--accent);color:#fff;padding:7px 10px;text-align:left;font-weight:500;}
+td{padding:7px 10px;border-bottom:0.5px solid var(--border);color:var(--ink);}
+tr:nth-child(even) td{background:var(--surface);}
+.result-actions{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="tb-back" href="/dashboard">
+    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7.5 2L3 6l4.5 4"/></svg>
+    Dashboard
+  </a>
+  <div class="tb-title">Research Kickstarter</div>
+</div>
+
+<div class="content">
+  <div class="page-title">Research Kickstarter</div>
+  <div class="page-sub">Enter your topic and get a full research blueprint — 12 articles, methodology, result tables, and conclusion — in about 60 seconds.</div>
+
+  <!-- INPUT FORM -->
+  <div class="card" id="form-card">
+    <div class="grid2">
+      <div class="field"><label class="label">Research topic *</label><input class="input" id="ks-topic" placeholder="e.g. Neonatal sepsis and CoNS role in ICU infections"></div>
+      <div class="field"><label class="label">Field *</label>
+        <select class="input" id="ks-field">
+          <option value="">Select field…</option>
+          <option>Computer Science &amp; AI</option>
+          <option>Education</option>
+          <option>Medical &amp; Health Sciences</option>
+          <option>Engineering</option>
+          <option>Social Sciences</option>
+          <option>Business &amp; Management</option>
+          <option>Natural Sciences</option>
+          <option>Humanities</option>
+          <option>Law</option>
+          <option>Psychology</option>
+        </select>
+      </div>
+      <div class="field"><label class="label">Thesis type *</label>
+        <select class="input" id="ks-type">
+          <option value="">Select type…</option>
+          <option>PhD / Doctoral thesis</option>
+          <option>Master's thesis</option>
+          <option>Bachelor's dissertation</option>
+          <option>Research paper</option>
+          <option>Systematic review</option>
+        </select>
+      </div>
+      <div class="field"><label class="label">Research approach</label>
+        <select class="input" id="ks-approach">
+          <option>Mixed methods</option>
+          <option>Quantitative</option>
+          <option>Qualitative</option>
+          <option>Experimental</option>
+          <option>Systematic review</option>
+          <option>Case study</option>
+        </select>
+      </div>
+    </div>
+    <div style="margin-top:14px;" class="field"><label class="label">Main aim <span style="font-weight:400;color:var(--muted);">(optional)</span></label><input class="input" id="ks-aim" placeholder="To investigate the effectiveness of…"></div>
+    <div style="margin-top:14px;" class="field"><label class="label">Objectives <span style="font-weight:400;color:var(--muted);">(optional)</span></label><textarea class="input" id="ks-obj" style="min-height:80px;" placeholder="1. To review existing literature…&#10;2. To measure outcomes…"></textarea></div>
+    <div style="margin-top:14px;" class="field"><label class="label">Key articles you already know <span style="font-weight:400;color:var(--muted);">(optional)</span></label><textarea class="input" id="ks-articles" style="min-height:60px;" placeholder="Paste titles, DOIs, or author names…"></textarea></div>
+    <div class="btn-row">
+      <button class="btn primary" id="ks-btn" onclick="runKickstarter()">Generate blueprint</button>
+      <button class="btn outline" onclick="clearForm()">Clear</button>
+    </div>
+    <div class="loading" id="ks-loading"><div class="spinner"></div>Generating your research blueprint — this takes 30–60 seconds…</div>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="ks-results" style="display:none;">
+
+    <div class="result-actions">
+      <button class="btn primary" id="open-editor-btn" onclick="createDocFromBlueprint()">Open in Smart Editor</button>
+      <button class="btn outline" onclick="document.getElementById('ks-results').style.display='none';document.getElementById('form-card').style.display='block';">← Edit inputs</button>
+      <button class="btn outline" onclick="printBlueprint()">Print / Save PDF</button>
+    </div>
+
+    <!-- Understanding -->
+    <div class="card result-section" id="sec-understanding" style="display:none;">
+      <div class="rs-title"><div class="rs-icon" style="background:var(--accent-light);"><svg width="11" height="11" viewBox="0 0 11 11" fill="var(--accent)"><path d="M5.5 0l1.2 3.8H11L7.9 6.1l1.2 3.8L5.5 7.6 2.4 9.9l1.2-3.8L0 3.8h4.3z"/></svg></div>Topic Understanding</div>
+      <div class="prose" id="res-understanding"></div>
+    </div>
+
+    <!-- Research Gaps -->
+    <div class="card result-section" id="sec-gaps" style="display:none;">
+      <div class="rs-title"><div class="rs-icon" style="background:var(--amber-light);">🔍</div>Research Gaps</div>
+      <div id="res-gaps"></div>
+    </div>
+
+    <!-- Literature -->
+    <div class="card result-section" id="sec-literature" style="display:none;">
+      <div class="rs-title"><div class="rs-icon" style="background:var(--teal-light);">📚</div>Literature Articles (<span id="lit-count">0</span>)</div>
+      <div id="res-literature"></div>
+    </div>
+
+    <!-- Methodology -->
+    <div class="card result-section" id="sec-methodology" style="display:none;">
+      <div class="rs-title"><div class="rs-icon" style="background:var(--accent-light);">⚙️</div>Methodology</div>
+      <div id="res-methodology"></div>
+    </div>
+
+    <!-- Results Tables -->
+    <div class="card result-section" id="sec-results" style="display:none;">
+      <div class="rs-title"><div class="rs-icon" style="background:var(--teal-light);">📊</div>Possible Results</div>
+      <div id="res-results"></div>
+    </div>
+
+    <!-- Conclusion -->
+    <div class="card result-section" id="sec-conclusion" style="display:none;">
+      <div class="rs-title"><div class="rs-icon" style="background:#f0f0f0;">✏️</div>Conclusion</div>
+      <div class="prose" id="res-conclusion"></div>
+    </div>
+
+    <!-- Suggestions -->
+    <div class="card result-section" id="sec-suggestions" style="display:none;">
+      <div class="rs-title"><div class="rs-icon" style="background:var(--accent-light);">💡</div>Suggestions</div>
+      <div id="res-suggestions"></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+DocXMate.init({ requireAuth: true });
+let blueprintData = null;
+
+async function runKickstarter() {
+  const topic = document.getElementById('ks-topic').value.trim();
+  const field = document.getElementById('ks-field').value;
+  const type  = document.getElementById('ks-type').value;
+  if (!topic || !field || !type) {
+    alert('Please fill in Topic, Field and Thesis type.');
+    return;
+  }
+  const btn = document.getElementById('ks-btn');
+  const loading = document.getElementById('ks-loading');
+  btn.disabled = true;
+  loading.style.display = 'flex';
+
+  try {
+    const data = await DocXMate.ai.kickstarter({
+      topic,
+      field,
+      type,
+      approach: document.getElementById('ks-approach').value,
+      aim:      document.getElementById('ks-aim').value.trim(),
+      objectives: document.getElementById('ks-obj').value.trim(),
+      articles: document.getElementById('ks-articles').value.trim(),
+      citationFormat: 'APA',
+    });
+    blueprintData = data;
+    renderResults(data);
+    document.getElementById('ks-results').style.display = 'block';
+    document.getElementById('form-card').style.display = 'none';
+    DocXMate.utils.showToast('Blueprint ready!', 'success');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } catch(e) {
+    alert('Error: ' + e.message);
+  }
+  btn.disabled = false;
+  loading.style.display = 'none';
+}
+
+function formatCitations(text) {
+  if (!text) return '';
+  // [1] -> superscript badge
+  text = text.replace(/\[(\d+)\]/g,
+    '<sup style="display:inline-flex;align-items:center;justify-content:center;' +
+    'min-width:16px;height:16px;background:var(--accent);color:#fff;border-radius:50%;' +
+    'font-size:9px;font-weight:700;margin:0 2px;padding:0 2px;vertical-align:super;">$1</sup>');
+  // (Author, Year) -> styled span
+  text = text.replace(/\(([A-Z][a-zA-Z]+(?:\s+et\s+al\.)?),\s*(\d{4})\)/g,
+    '<span style="color:var(--accent);font-weight:500;">($1, $2)</span>');
+  return text;
+}
+
+function renderResults(data) {
+  // Show citation style
+  if (data.citationStyle) {
+    const el = document.getElementById('ref-style');
+    if (el) el.textContent = '— ' + data.citationStyle + ' style';
+  }
+  // Topic Understanding
+  if (data.topicUnderstanding) {
+    document.getElementById('res-understanding').innerHTML = formatCitations(data.topicUnderstanding);
+    document.getElementById('sec-understanding').style.display = 'block';
+  }
+
+  // Research Gaps
+  if (data.researchGaps?.length) {
+    document.getElementById('res-gaps').innerHTML = data.researchGaps.map(g =>
+      `<div class="gap-item"><div class="gap-dot"></div><div>${g}</div></div>`).join('');
+    document.getElementById('sec-gaps').style.display = 'block';
+  }
+
+  // Literature Articles
+  if (data.literatureArticles?.length) {
+    document.getElementById('lit-count').textContent = data.literatureArticles.length;
+    document.getElementById('res-literature').innerHTML = data.literatureArticles.map((a, i) => `
+      <div class="article-card">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+          <div class="article-num">${i+1}</div>
+          ${a.inlineCitation ? `<span style="font-size:11px;background:var(--accent-light);color:var(--accent);padding:2px 8px;border-radius:20px;font-weight:500;">${a.inlineCitation}</span>` : ''}
+        </div>
+        <div class="article-title">${a.title || ''}</div>
+        <div class="article-meta">${a.authors || ''} ${a.year ? '('+a.year+')' : ''} · <em>${a.journal || ''}</em></div>
+        <div class="article-summary">${a.summary || ''}</div>
+        ${a.relevance ? `<div style="font-size:12px;color:var(--teal);margin-top:4px;">Relevance: ${a.relevance}</div>` : ''}
+        ${a.reference ? `<div style="font-size:11px;color:var(--muted);margin-top:6px;font-style:italic;background:var(--surface);padding:6px 8px;border-radius:6px;">${a.reference}</div>` : ''}
+        ${a.tags?.length ? `<div class="article-tags">${a.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>` : ''}
+      </div>`).join('');
+    document.getElementById('sec-literature').style.display = 'block';
+  }
+
+  // Methodology
+  if (data.methodology) {
+    const m = data.methodology;
+    let html = '';
+    if (m.overview) html += `<div class="prose" style="margin-bottom:12px;">${m.overview}</div>`;
+    html += '<div class="method-grid">';
+    if (m.design)       html += `<div class="method-item"><div class="method-label">Design</div><div class="method-val">${m.design}</div></div>`;
+    if (m.population)   html += `<div class="method-item"><div class="method-label">Population</div><div class="method-val">${m.population}</div></div>`;
+    if (m.sampleSize)   html += `<div class="method-item"><div class="method-label">Sample Size</div><div class="method-val">${m.sampleSize}</div></div>`;
+    html += '</div>';
+    if (m.dataCollection?.length) html += `<div style="margin-top:10px;"><div class="method-label" style="margin-bottom:6px;">Data Collection</div>${m.dataCollection.map((d,i)=>`<div class="list-item"><span class="list-num">${i+1}</span><span>${d}</span></div>`).join('')}</div>`;
+    if (m.tools?.length) html += `<div style="margin-top:10px;"><div class="method-label" style="margin-bottom:6px;">Tools &amp; Instruments</div>${m.tools.map((d,i)=>`<div class="list-item"><span class="list-num">${i+1}</span><span>${d}</span></div>`).join('')}</div>`;
+    document.getElementById('res-methodology').innerHTML = html;
+    document.getElementById('sec-methodology').style.display = 'block';
+  }
+
+  // Results tables
+  if (data.possibleResults) {
+    const r = data.possibleResults;
+    let html = '';
+    if (r.narrative) html += `<div class="prose" style="margin-bottom:14px;">${r.narrative}</div>`;
+    [r.table1, r.table2].forEach(t => {
+      if (!t) return;
+      html += `<div style="margin-bottom:14px;"><div style="font-size:12px;font-weight:500;color:var(--ink);margin-bottom:6px;">${t.title||''}</div>`;
+      if (t.headers && t.rows) {
+        html += `<div class="table-wrap"><table><thead><tr>${t.headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${(t.rows||[]).map(row=>`<tr>${(Array.isArray(row)?row:[row]).map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;
+      }
+    });
+    document.getElementById('res-results').innerHTML = html;
+    document.getElementById('sec-results').style.display = 'block';
+  }
+
+  // Conclusion
+  if (data.conclusion) {
+    document.getElementById('res-conclusion').innerHTML = formatCitations(data.conclusion);
+    document.getElementById('sec-conclusion').style.display = 'block';
+  }
+
+  // Reference List
+  const refList = (data.literatureArticles || []).filter(a => a.reference);
+  if (refList.length) {
+    const refEl = document.getElementById('sec-references');
+    if (refEl) {
+      document.getElementById('res-references').innerHTML = refList.map((a,i) =>
+        `<div style="font-size:12px;line-height:1.7;padding:6px 0;border-bottom:0.5px solid var(--border);">`+
+        `<span style="font-weight:600;color:var(--accent);margin-right:8px;">${a.inlineCitation||('[' + (i+1) + ']')}</span>`+
+        `${a.reference}</div>`).join('');
+      refEl.style.display = 'block';
+    }
+  }
+
+  // Suggestions
+  if (data.suggestions?.length) {
+    document.getElementById('res-suggestions').innerHTML = data.suggestions.map((s,i) => `
+      <div class="article-card" style="display:flex;gap:10px;">
+        <div style="font-size:11px;font-weight:600;color:var(--accent);background:var(--accent-light);border-radius:20px;padding:2px 8px;flex-shrink:0;height:fit-content;">💡 ${i+1}</div>
+        <div><div style="font-size:13px;font-weight:500;color:var(--ink);margin-bottom:3px;">${s.title||''}</div><div style="font-size:12px;color:var(--muted);line-height:1.55;">${s.detail||''}</div></div>
+      </div>`).join('');
+    document.getElementById('sec-suggestions').style.display = 'block';
+  }
+}
+
+async function createDocFromBlueprint() {
+  const topic = document.getElementById('ks-topic').value.trim() || 'Research Blueprint';
+  const type  = document.getElementById('ks-type').value || 'Master\'s thesis';
+  try {
+    const btn = document.getElementById('open-editor-btn');
+    btn.disabled = true; btn.textContent = 'Creating…';
+    const resp = await DocXMate.documents.create({ title: topic, type });
+    window.location.href = '/editor?id=' + resp.document.id;
+  } catch(e) {
+    alert('Error: ' + e.message);
+    document.getElementById('open-editor-btn').disabled = false;
+    document.getElementById('open-editor-btn').textContent = 'Open in Smart Editor';
+  }
+}
+
+function clearForm() {
+  ['ks-topic','ks-aim','ks-obj','ks-articles'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('ks-field').value = '';
+  document.getElementById('ks-type').value = '';
+}
+
+function printBlueprint() {
+  window.print();
+}
+</script>
+</body>
+</html>

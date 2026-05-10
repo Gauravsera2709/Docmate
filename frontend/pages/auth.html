@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Sign in — DocXMate</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%234a3fa8'/><text x='5' y='23' font-family='sans-serif' font-weight='700' font-size='14' fill='white'>DX</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0f0e0c;--paper:#faf9f6;--accent:#4a3fa8;--accent-light:#ebe9fd;--teal:#1a9470;--teal-light:#e0f4ed;--muted:#6b6860;--border:rgba(15,14,12,0.1);--border-strong:rgba(15,14,12,0.18);--error:#b03030;--error-light:#fdeaea;--serif:'Instrument Serif',Georgia,serif;--sans:'DM Sans',sans-serif;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--sans);background:var(--paper);color:var(--ink);min-height:100vh;display:flex;}
+
+/* LEFT PANEL */
+.left{width:400px;flex-shrink:0;background:var(--ink);padding:48px 44px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;}
+.left-glow1{position:absolute;bottom:-80px;right:-60px;width:320px;height:320px;background:radial-gradient(circle,rgba(74,63,168,.5) 0%,transparent 65%);pointer-events:none;}
+.left-glow2{position:absolute;top:-60px;left:-60px;width:220px;height:220px;background:radial-gradient(circle,rgba(26,148,112,.3) 0%,transparent 65%);pointer-events:none;}
+.left-logo{display:flex;align-items:center;gap:9px;cursor:pointer;text-decoration:none;}
+.left-logo-mark{width:32px;height:32px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:700;}
+.left-logo-name{font-size:15px;font-weight:500;color:rgba(255,255,255,.7);}
+.left-body{flex:1;display:flex;flex-direction:column;justify-content:center;padding:40px 0;}
+.left-tagline{font-family:var(--serif);font-size:28px;line-height:1.25;color:#fff;margin-bottom:18px;}
+.left-tagline em{color:#a09ce0;font-style:italic;}
+.left-desc{font-size:14px;color:rgba(255,255,255,.4);line-height:1.65;font-weight:300;}
+.left-features{margin-top:28px;display:flex;flex-direction:column;gap:9px;}
+.lf{display:flex;align-items:center;gap:9px;font-size:13px;color:rgba(255,255,255,.5);}
+.lf-dot{width:5px;height:5px;border-radius:50%;background:var(--accent);flex-shrink:0;}
+.left-footer{font-size:11px;color:rgba(255,255,255,.2);}
+
+/* RIGHT PANEL */
+.right{flex:1;display:flex;align-items:center;justify-content:center;padding:40px 24px;}
+.form-wrap{width:100%;max-width:400px;}
+
+/* TABS */
+.tabs{display:flex;border-bottom:1px solid var(--border);margin-bottom:32px;}
+.tab{padding:10px 0;margin-right:28px;font-size:15px;font-weight:500;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;color:var(--muted);transition:all .15s;}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent);}
+
+/* PANELS */
+.panel{display:none;}
+.panel.active{display:block;}
+.panel-title{font-family:var(--serif);font-size:26px;color:var(--ink);margin-bottom:5px;}
+.panel-sub{font-size:14px;color:var(--muted);margin-bottom:24px;line-height:1.5;}
+
+/* FIELDS */
+.field{margin-bottom:16px;}
+.field-label{font-size:12px;font-weight:500;color:var(--ink);margin-bottom:6px;display:block;}
+.field-input{width:100%;padding:11px 13px;border-radius:9px;border:1px solid var(--border-strong);background:#fff;font-size:14px;color:var(--ink);font-family:var(--sans);outline:none;transition:border-color .15s,box-shadow .15s;}
+.field-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(74,63,168,.1);}
+.field-input.error{border-color:var(--error);}
+.field-err{font-size:11px;color:var(--error);margin-top:4px;display:none;}
+.field-err.show{display:block;}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.field-link{font-size:12px;color:var(--accent);text-decoration:none;float:right;margin-top:-12px;margin-bottom:8px;cursor:pointer;}
+
+/* ALERT */
+.alert{background:var(--error-light);border:0.5px solid rgba(176,48,48,.2);border-radius:8px;padding:10px 14px;font-size:13px;color:var(--error);margin-bottom:14px;display:none;}
+.alert.show{display:block;}
+
+/* SUBMIT BUTTON */
+.submit-btn{width:100%;padding:12px;border-radius:9px;background:var(--accent);color:#fff;border:none;font-size:15px;font-weight:500;cursor:pointer;font-family:var(--sans);transition:opacity .15s;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:6px;}
+.submit-btn:hover{opacity:.88;}
+.submit-btn:disabled{opacity:.5;cursor:not-allowed;}
+.spinner{width:15px;height:15px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite;display:none;flex-shrink:0;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* DIVIDER */
+.divider{display:flex;align-items:center;gap:12px;margin:18px 0;}
+.divider-line{flex:1;height:0.5px;background:var(--border);}
+.divider-text{font-size:12px;color:var(--muted);}
+
+/* SWITCH TEXT */
+.switch-text{text-align:center;font-size:13px;color:var(--muted);margin-top:18px;}
+.switch-link{color:var(--accent);cursor:pointer;font-weight:500;}
+.switch-link:hover{text-decoration:underline;}
+
+/* PASSWORD STRENGTH */
+.pw-strength{margin-top:6px;display:none;}
+.pw-strength.show{display:block;}
+.pw-bars{display:flex;gap:3px;margin-bottom:3px;}
+.pw-bar{flex:1;height:3px;background:var(--border);border-radius:2px;transition:background .2s;}
+.pw-bar.weak{background:var(--error);}
+.pw-bar.fair{background:#c47d10;}
+.pw-bar.strong{background:var(--teal);}
+.pw-label{font-size:10px;color:var(--muted);}
+
+/* SUCCESS */
+.success-box{text-align:center;padding:24px 0;display:none;}
+.success-icon{width:52px;height:52px;border-radius:50%;background:var(--teal-light);display:flex;align-items:center;justify-content:center;margin:0 auto 14px;}
+.success-title{font-family:var(--serif);font-size:22px;color:var(--ink);margin-bottom:7px;}
+.success-sub{font-size:14px;color:var(--muted);line-height:1.6;margin-bottom:20px;}
+
+@media(max-width:700px){.left{display:none;}.right{padding:32px 20px;align-items:flex-start;padding-top:60px;}body{display:block;}}
+</style>
+</head>
+<body>
+
+<!-- LEFT -->
+<div class="left">
+  <div class="left-glow1"></div>
+  <div class="left-glow2"></div>
+  <a class="left-logo" href="/">
+    <div class="left-logo-mark">DX</div>
+    <div class="left-logo-name">DocXMate</div>
+  </a>
+  <div class="left-body">
+    <div class="left-tagline">From <em>blank page</em><br>to submitted thesis.</div>
+    <div class="left-desc">The only platform a researcher needs — AI writing, citations, plagiarism check, and formatting, all connected.</div>
+    <div class="left-features">
+      <div class="lf"><div class="lf-dot"></div>Research Kickstarter — full blueprint in 60s</div>
+      <div class="lf"><div class="lf-dot"></div>Smart Editor with 6 AI actions</div>
+      <div class="lf"><div class="lf-dot"></div>Plagiarism scan + auto-rewrite</div>
+      <div class="lf"><div class="lf-dot"></div>20+ university format templates</div>
+      <div class="lf"><div class="lf-dot"></div>APA, MLA, Vancouver, Chicago, Harvard</div>
+    </div>
+  </div>
+  <div class="left-footer">© 2025 DocXMate</div>
+</div>
+
+<!-- RIGHT -->
+<div class="right">
+  <div class="form-wrap">
+
+    <div class="tabs">
+      <div class="tab active" id="tab-login" onclick="show('login')">Sign in</div>
+      <div class="tab" id="tab-signup" onclick="show('signup')">Create account</div>
+    </div>
+
+    <!-- LOGIN -->
+    <div class="panel active" id="panel-login">
+      <div class="panel-title">Welcome back</div>
+      <div class="panel-sub">Sign in to continue writing your thesis.</div>
+      <div class="alert" id="login-alert"></div>
+      <div class="field">
+        <label class="field-label">Email address</label>
+        <input class="field-input" type="email" id="login-email" placeholder="you@university.edu" autocomplete="email" onkeydown="if(event.key==='Enter')doLogin()">
+        <div class="field-err" id="login-email-err">Please enter a valid email.</div>
+      </div>
+      <div class="field">
+        <label class="field-label">Password</label>
+        <input class="field-input" type="password" id="login-password" placeholder="Your password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+        <div class="field-err" id="login-pw-err">Password is required.</div>
+        <span class="field-link" onclick="show('forgot')">Forgot password?</span>
+      </div>
+      <button class="submit-btn" id="login-btn" onclick="doLogin()">
+        <span id="login-btn-txt">Sign in</span>
+        <div class="spinner" id="login-spin"></div>
+      </button>
+      <div class="switch-text">Don't have an account? <span class="switch-link" onclick="show('signup')">Create one free</span></div>
+    </div>
+
+    <!-- SIGNUP -->
+    <div class="panel" id="panel-signup">
+      <div class="panel-title">Create your account</div>
+      <div class="panel-sub">Start free — no credit card required.</div>
+      <div class="alert" id="signup-alert"></div>
+      <div id="signup-form-body">
+        <div class="field-row">
+          <div class="field">
+            <label class="field-label">First name</label>
+            <input class="field-input" type="text" id="signup-fname" placeholder="Riya" autocomplete="given-name">
+            <div class="field-err" id="signup-fname-err">Required.</div>
+          </div>
+          <div class="field">
+            <label class="field-label">Last name</label>
+            <input class="field-input" type="text" id="signup-lname" placeholder="Sharma" autocomplete="family-name">
+            <div class="field-err" id="signup-lname-err">Required.</div>
+          </div>
+        </div>
+        <div class="field">
+          <label class="field-label">Email address</label>
+          <input class="field-input" type="email" id="signup-email" placeholder="you@university.edu" autocomplete="email">
+          <div class="field-err" id="signup-email-err">Please enter a valid email.</div>
+        </div>
+        <div class="field">
+          <label class="field-label">University <span style="font-weight:400;color:var(--muted);">(optional)</span></label>
+          <input class="field-input" type="text" id="signup-uni" placeholder="IIT Delhi" autocomplete="organization">
+        </div>
+        <div class="field">
+          <label class="field-label">Password</label>
+          <input class="field-input" type="password" id="signup-pw" placeholder="At least 8 characters" autocomplete="new-password" oninput="checkStrength(this.value)" onkeydown="if(event.key==='Enter')doSignup()">
+          <div class="pw-strength" id="pw-strength">
+            <div class="pw-bars"><div class="pw-bar" id="pb1"></div><div class="pw-bar" id="pb2"></div><div class="pw-bar" id="pb3"></div><div class="pw-bar" id="pb4"></div></div>
+            <div class="pw-label" id="pw-label">Weak</div>
+          </div>
+          <div class="field-err" id="signup-pw-err">Password must be at least 8 characters.</div>
+        </div>
+        <button class="submit-btn" id="signup-btn" onclick="doSignup()">
+          <span id="signup-btn-txt">Create account</span>
+          <div class="spinner" id="signup-spin"></div>
+        </button>
+        <div class="switch-text">Already have an account? <span class="switch-link" onclick="show('login')">Sign in</span></div>
+      </div>
+      <div class="success-box" id="signup-success">
+        <div class="success-icon"><svg width="22" height="22" viewBox="0 0 22 22" fill="none"><polyline points="3,11 8,16 19,5" stroke="#1a9470" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="success-title">Account created!</div>
+        <div class="success-sub">You're all set. Click below to go to your dashboard.</div>
+        <button class="submit-btn" onclick="window.location.href='/dashboard'">Go to dashboard</button>
+      </div>
+    </div>
+
+    <!-- FORGOT -->
+    <div class="panel" id="panel-forgot">
+      <div class="panel-title">Reset password</div>
+      <div class="panel-sub">Enter your email and we'll send a reset link.</div>
+      <div class="field">
+        <label class="field-label">Email address</label>
+        <input class="field-input" type="email" id="forgot-email" placeholder="you@university.edu" onkeydown="if(event.key==='Enter')doForgot()">
+        <div class="field-err" id="forgot-email-err">Please enter a valid email.</div>
+      </div>
+      <button class="submit-btn" id="forgot-btn" onclick="doForgot()">
+        <span id="forgot-btn-txt">Send reset link</span>
+        <div class="spinner" id="forgot-spin"></div>
+      </button>
+      <div class="success-box" id="forgot-success">
+        <div class="success-icon"><svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M3 5h16v12H3z" stroke="#1a9470" stroke-width="1.5" stroke-linejoin="round" fill="none"/><path d="M3 5l8 7 8-7" stroke="#1a9470" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+        <div class="success-title">Check your inbox</div>
+        <div class="success-sub">We've sent a reset link to your email.</div>
+      </div>
+      <div class="switch-text" style="margin-top:16px;"><span class="switch-link" onclick="show('login')">← Back to sign in</span></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ── TOKEN STORAGE KEY ─────────────────────────
+const TOKEN_KEY = 'dx_token';
+
+// ── If already logged in, skip to dashboard ──
+if (localStorage.getItem(TOKEN_KEY)) {
+  window.location.href = '/dashboard';
+}
+
+// ── PANEL SWITCHING ───────────────────────────
+function show(name) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  if (name === 'login')  document.getElementById('tab-login').classList.add('active');
+  if (name === 'signup') document.getElementById('tab-signup').classList.add('active');
+  clearErrors();
+}
+
+if (window.location.hash === '#signup') show('signup');
+
+// ── HELPERS ───────────────────────────────────
+function clearErrors() {
+  document.querySelectorAll('.field-err').forEach(e => e.classList.remove('show'));
+  document.querySelectorAll('.field-input').forEach(i => i.classList.remove('error'));
+  document.querySelectorAll('.alert').forEach(a => { a.classList.remove('show'); a.textContent = ''; });
+}
+function showErr(inputId, errId, msg) {
+  const i = document.getElementById(inputId); if (i) i.classList.add('error');
+  const e = document.getElementById(errId);   if (e) { if(msg) e.textContent=msg; e.classList.add('show'); }
+}
+function showAlert(id, msg) {
+  const el = document.getElementById(id);
+  if (el) { el.textContent = msg; el.classList.add('show'); }
+}
+function setBusy(btnId, spinId, txtId, busy) {
+  document.getElementById(btnId).disabled = busy;
+  document.getElementById(spinId).style.display  = busy ? 'block' : 'none';
+  document.getElementById(txtId).style.display   = busy ? 'none'  : 'inline';
+}
+function isEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
+
+function checkStrength(pw) {
+  const wrap = document.getElementById('pw-strength');
+  if (!pw) { wrap.classList.remove('show'); return; }
+  wrap.classList.add('show');
+  let s = 0;
+  if (pw.length >= 8) s++;
+  if (/[A-Z]/.test(pw)) s++;
+  if (/[0-9]/.test(pw)) s++;
+  if (/[^A-Za-z0-9]/.test(pw)) s++;
+  const cls = s<=1?'weak':s<=2?'fair':'strong';
+  [1,2,3,4].forEach(i => { document.getElementById('pb'+i).className='pw-bar'+(i<=s?' '+cls:''); });
+  const lbl = document.getElementById('pw-label');
+  lbl.textContent = ['','Weak','Fair','Strong','Very strong'][s]||'Weak';
+  lbl.style.color = cls==='weak'?'var(--error)':cls==='fair'?'#c47d10':'var(--teal)';
+}
+
+// ── API CALL HELPER ───────────────────────────
+async function apiPost(path, body) {
+  const res = await fetch(path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || 'Something went wrong');
+  return data;
+}
+
+// ── LOGIN ─────────────────────────────────────
+async function doLogin() {
+  clearErrors();
+  const email = document.getElementById('login-email').value.trim();
+  const pw    = document.getElementById('login-password').value;
+  if (!isEmail(email)) { showErr('login-email','login-email-err'); return; }
+  if (!pw)             { showErr('login-password','login-pw-err'); return; }
+  setBusy('login-btn','login-spin','login-btn-txt', true);
+  try {
+    const data = await apiPost('/api/auth/login', { email, password: pw });
+    // Save token and go to dashboard
+    localStorage.setItem(TOKEN_KEY, data.token);
+    window.location.href = '/dashboard';
+  } catch(e) {
+    showAlert('login-alert', e.message || 'Incorrect email or password.');
+    setBusy('login-btn','login-spin','login-btn-txt', false);
+  }
+}
+
+// ── SIGNUP ────────────────────────────────────
+async function doSignup() {
+  clearErrors();
+  const firstName  = document.getElementById('signup-fname').value.trim();
+  const lastName   = document.getElementById('signup-lname').value.trim();
+  const email      = document.getElementById('signup-email').value.trim();
+  const university = document.getElementById('signup-uni').value.trim();
+  const password   = document.getElementById('signup-pw').value;
+  let ok = true;
+  if (!firstName)      { showErr('signup-fname','signup-fname-err'); ok=false; }
+  if (!lastName)       { showErr('signup-lname','signup-lname-err'); ok=false; }
+  if (!isEmail(email)) { showErr('signup-email','signup-email-err'); ok=false; }
+  if (password.length<8){ showErr('signup-pw','signup-pw-err'); ok=false; }
+  if (!ok) return;
+  setBusy('signup-btn','signup-spin','signup-btn-txt', true);
+  try {
+    const data = await apiPost('/api/auth/signup', { firstName, lastName, email, password, university });
+    // Save token
+    localStorage.setItem(TOKEN_KEY, data.token);
+    // Show success state
+    document.getElementById('signup-form-body').style.display = 'none';
+    document.getElementById('signup-success').style.display   = 'block';
+  } catch(e) {
+    showAlert('signup-alert', e.message || 'Could not create account.');
+    setBusy('signup-btn','signup-spin','signup-btn-txt', false);
+  }
+}
+
+// ── FORGOT PASSWORD ───────────────────────────
+async function doForgot() {
+  clearErrors();
+  const email = document.getElementById('forgot-email').value.trim();
+  if (!isEmail(email)) { showErr('forgot-email','forgot-email-err'); return; }
+  setBusy('forgot-btn','forgot-spin','forgot-btn-txt', true);
+  try {
+    await apiPost('/api/auth/forgot-password', { email });
+  } catch(e) {}
+  // Always show success (don't reveal if email exists)
+  document.getElementById('forgot-btn').style.display       = 'none';
+  document.getElementById('forgot-success').style.display   = 'block';
+}
+</script>
+</body>
+</html>
